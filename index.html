@@ -353,13 +353,18 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
   }
 
   function showTab(id, btn) {
-    ["feesTab", "directTab", "bulkTab", "remindTab", "logTab"].forEach(t => document.getElementById(t).classList.add("hidden"));
+    ["feesTab", "directTab", "bulkTab", "remindTab", "logTab", "manualPayTab", "rolloverTab"].forEach(t => {
+      const el = document.getElementById(t);
+      if (el) el.classList.add("hidden");
+    });
     document.getElementById(id).classList.remove("hidden");
     document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     if (id === "logTab") loadLogs();
-    if (id === "remindTab") updateReminderPreview();
-    if (id === "remindTab") handleRemindClassChange();
+    if (id === "remindTab") {
+      updateReminderPreview();
+      handleRemindClassChange();
+    }
     if (id === "directTab" && directParentsData.length === 0) loadDirectParents();
     if (id === "manualPayTab") loadPayStudents();
   }
