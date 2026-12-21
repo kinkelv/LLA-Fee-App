@@ -56,7 +56,7 @@
     <!-- FEE LOOKUP -->
     <div id="feesTab" class="card">
       <h3>Check Student Fees</h3>
-      <select id="feeClass"></select>
+      <select id="feeClass" onchange="searchFees()"></select>
       <input id="feeSearch" placeholder="Search student, parent, or phone..." />
       <button class="primary" onclick="searchFees()">Search Fees</button>
       <div style="overflow-x:auto">
