@@ -106,15 +106,16 @@
         <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{BALANCE}')">+ Balance</button>
         <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{DEADLINE}')">+ Deadline</button>
       </div>
-      <textarea id="remindTemplate" rows="3" oninput="updateReminderPreview()">Reminder: {NAME} ({CLASS}) fee bal: KES {BALANCE}. Pay by {DEADLINE} via Paybill 247247, Acc 956300. - Little Lambs Academy</textarea>
+      <textarea id="remindTemplate" rows="3" oninput="updateReminderPreview()">Dear Parent, reminder: {NAME} ({CLASS}) fee bal KES {BALANCE}. Please pay before {DEADLINE}. Paybill: 247247 Acc: 956300#NameGrade. -GGFAN Little Lambs.</textarea>
 
       <div id="remindCounter" style="font-size:0.8rem;color:var(--muted);margin:-6px 0 10px;text-align:right;">
         0 / 160 chars · 1 SMS segment
       </div>
 
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.85rem;">
-        <strong>Preview:</strong> <span id="remindPreview"></span>
-      </div>
+  <strong>Preview:</strong>
+  <div id="remindPreview" style="white-space:pre-wrap;margin-top:4px;"></div>
+</div>
 
       <button class="primary" onclick="sendReminders()">Send Fee Reminders</button>
       <div id="remindStatus" class="status"></div>
@@ -262,10 +263,31 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     updateReminderPreview();
   }
 
-  function formatDeadline(val) {
-    if (!val) return "the due date";
-    const d = new Date(val + "T00:00:00");
-    return d.toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" });
+ function formatDeadline(val) {
+    if (!val) return "dd/mm/yyyy";
+    const [yyyy, mm, dd] = val.split("-");
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function updateReminderPreview() {
+    const selectedClass = document.getElementById("remindClass").value;
+    const previewClass = (selectedClass && selectedClass !== "ALL") ? selectedClass.trim() : "GRADE 6";
+    const tpl = document.getElementById("remindTemplate").value;
+    const deadline = formatDeadline(document.getElementById("remindDeadline").value);
+
+    const previewText = tpl
+      .replace(/\{NAME\}/gi, "JOAN")
+      .replace(/\{CLASS\}/gi, previewClass)
+      .replace(/\{BALANCE\}/gi, "4,500")
+      .replace(/\{DEADLINE\}/gi, deadline);
+
+    document.getElementById("remindPreview").textContent = previewText;
+
+    const len = previewText.length;
+    const segments = len <= 160 ? 1 : Math.ceil(len / 153);
+    const counterEl = document.getElementById("remindCounter");
+    counterEl.textContent = `${len} / ${len <= 160 ? 160 : segments * 153} chars · ${segments} SMS segment${segments > 1 ? "s" : ""}`;
+    counterEl.style.color = segments > 1 ? "#b91c1c" : "var(--muted)";
   }
 
   function handleRemindClassChange() {
@@ -285,27 +307,6 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
       classBtn.style.display = "inline-block";
     }
     updateReminderPreview();
-  }
-
-  function updateReminderPreview() {
-    const selectedClass = document.getElementById("remindClass").value;
-    const previewClass = (selectedClass && selectedClass !== "ALL") ? selectedClass.trim() : "GRADE 6";
-    const tpl = document.getElementById("remindTemplate").value;
-    const deadline = formatDeadline(document.getElementById("remindDeadline").value);
-
-    const previewText = tpl
-      .replace(/\{NAME\}/gi, "JOAN NJERI")
-      .replace(/\{CLASS\}/gi, previewClass)
-      .replace(/\{BALANCE\}/gi, "4,500")
-      .replace(/\{DEADLINE\}/gi, deadline);
-
-    document.getElementById("remindPreview").textContent = previewText;
-
-    const len = previewText.length;
-    const segments = len <= 160 ? 1 : Math.ceil(len / 153);
-    const counterEl = document.getElementById("remindCounter");
-    counterEl.textContent = `${len} / ${len <= 160 ? 160 : segments * 153} chars · ${segments} SMS segment${segments > 1 ? "s" : ""}`;
-    counterEl.style.color = segments > 1 ? "#b91c1c" : "var(--muted)";
   }
 
   function sendReminders() {
