@@ -293,12 +293,9 @@
       <label>Term Label to Archive</label>
       <input id="rollLabel" type="text" placeholder="e.g. Term 1 2027" />
 
-      <label>New Term Base Fee (KES) — leave 0 to keep current fee</label>
-      <input id="rollNewFee" type="number" min="0" value="0" />
-
       <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;">
         <input type="checkbox" id="rollCarry" checked style="width:auto;margin:0;" />
-        Carry forward closing balance/overpayment credit
+        Carry forward closing balances
       </label>
 
       <button class="primary" style="background:#b91c1c;" onclick="runTermRollover()">Archive &amp; Start New Term</button>
@@ -690,11 +687,9 @@ async function submitManualPayment() {
       statusEl.textContent = "Error connecting to server.";
     }
   }
-
-  async function runTermRollover() {
+async function runTermRollover() {
     const { url, pin } = getCfg();
     const archiveLabel = document.getElementById("rollLabel").value.trim();
-    const newTermFee = Number(document.getElementById("rollNewFee").value) || 0;
     const carryForward = document.getElementById("rollCarry").checked;
     const statusEl = document.getElementById("rollStatus");
 
@@ -710,7 +705,7 @@ async function submitManualPayment() {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ appAction: "termRollover", pin, archiveLabel, newTermFee, carryForward })
+        body: JSON.stringify({ appAction: "termRollover", pin, archiveLabel, carryForward })
       });
       const data = await res.json();
       statusEl.textContent = data.ok
@@ -720,6 +715,7 @@ async function submitManualPayment() {
       statusEl.textContent = "Error running rollover.";
     }
   }
+
 </script>
 </body>
 </html>
