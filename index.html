@@ -271,18 +271,13 @@
 
       <label>Payment Mode</label>
       <select id="payMode">
-        <option value="Cash">Cash</option>
-        <option value="Bank Slip">Bank Slip</option>
+        <option value="Cash">Deposit</option>
+        <option value="Bank Slip">Cash</option>
         <option value="Cheque">Cheque</option>
       </select>
 
       <label>Receipt / Slip Ref (optional)</label>
       <input id="payRef" type="text" placeholder="Leave blank to auto-generate" />
-
-      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;">
-        <input type="checkbox" id="paySendSms" checked style="width:auto;margin:0;" />
-        Send SMS receipt to parent immediately
-      </label>
 
       <button class="primary" onclick="submitManualPayment()">Record Payment</button>
       <div id="payStatus" class="status"></div>
@@ -653,8 +648,7 @@ async function searchFees() {
       sel.innerHTML = `<option value="">Error loading students</option>`;
     }
   }
-
-  async function submitManualPayment() {
+async function submitManualPayment() {
     const { url, pin } = getCfg();
     const studentSel = document.getElementById("payStudent");
     const opt = studentSel.options[studentSel.selectedIndex];
@@ -663,7 +657,6 @@ async function searchFees() {
     const amount = Number(document.getElementById("payAmount").value);
     const mode = document.getElementById("payMode").value;
     const ref = document.getElementById("payRef").value.trim();
-    const sendSms = document.getElementById("paySendSms").checked;
     const statusEl = document.getElementById("payStatus");
 
     if (!studentName || !className || !amount || amount <= 0) {
@@ -677,7 +670,7 @@ async function searchFees() {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ appAction: "recordPayment", pin, className, studentName, amount, mode, ref, sendSms })
+        body: JSON.stringify({ appAction: "recordPayment", pin, className, studentName, amount, mode, ref })
       });
       const data = await res.json();
       if (data.ok) {
