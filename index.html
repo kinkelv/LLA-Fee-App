@@ -135,7 +135,16 @@
       <button class="primary" onclick="searchFees()">Search Fees</button>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>Student</th><th>Class</th><th>Paid</th><th>Balance</th><th>Action</th></tr></thead>
+         <thead>
+          <tr>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Fee</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th>Action</th>
+          </tr>
+        </thead>
           <tbody id="feesBody"></tbody>
         </table>
       </div>
@@ -284,7 +293,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     if (id === "directTab" && directParentsData.length === 0) loadDirectParents();
   }
 
-  async function searchFees() {
+async function searchFees() {
     const { url, pin } = getCfg();
     const q = document.getElementById("feeSearch").value.trim();
     const className = document.getElementById("feeClass").value;
@@ -292,20 +301,21 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     const data = await res.json();
     const tbody = document.getElementById("feesBody");
     if (!data.ok || !data.students.length) {
-      tbody.innerHTML = `<tr><td colspan="5">No matching students found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6">No matching students found.</td></tr>`;
       return;
     }
     tbody.innerHTML = data.students.map(s => `
       <tr>
         <td><b>${s.name}</b><br><small>${s.parent}</small></td>
         <td>${s.className}</td>
+        <td>KES ${s.expected.toLocaleString()}</td>
         <td>KES ${s.paid.toLocaleString()}</td>
         <td class="${s.balance > 0 ? 'bal-pos' : 'bal-zero'}">KES ${s.balance.toLocaleString()}</td>
         <td><button style="padding:4px 8px;cursor:pointer" onclick="quickSms('${s.phone}','${s.name.replace(/'/g,"")}')">SMS</button></td>
       </tr>
     `).join("");
   }
-
+  
  let directParentsData = [];
   const tickedPhones = new Set();
 
