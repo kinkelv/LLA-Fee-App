@@ -67,20 +67,35 @@
 
     <!-- DIRECT SMS -->
     <div id="directTab" class="card hidden">
-      <h3>Send Direct SMS to a Parent</h3>
-      <label>Phone Number</label>
-      <input id="directPhone" placeholder="0712345678" />
-      <label>Label (Student / Parent Name)</label>
-      <input id="directLabel" placeholder="e.g. Joan Njeri Parent" />
+      <h3>SMS Parent(s)</h3>
+
+      <label>Select Grade</label>
+      <select id="directClass" onchange="loadDirectParents()"></select>
+
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0 8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="toggleAllDirect(true)">Tick All</button>
+          <button type="button" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="toggleAllDirect(false)">Clear All</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;margin:0;cursor:pointer;">
+          <input type="checkbox" id="showTickedOnly" style="width:auto;margin:0;" onchange="renderDirectParents()" />
+          Ticked (<span id="tickedCount">0</span>)
+        </label>
+      </div>
+
+      <div id="directParentList" style="max-height:220px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:12px;background:#f8fafc;font-size:0.85rem;">
+        Select a grade...
+      </div>
+
       <label>Message</label>
       <textarea id="directMsg" rows="4" placeholder="Type your message (keep under 160 chars for 1 SMS)..."></textarea>
-      <button class="primary" onclick="sendDirect()">Send SMS</button>
+      <button class="primary" onclick="sendDirect()">Send SMS(s)</button>
       <div id="directStatus" class="status"></div>
     </div>
 
     <!-- BULK SMS -->
     <div id="bulkTab" class="card hidden">
-      <h3>Send SMS per Grade or to All Parents</h3>
+      <h3>SMS Grade / All Parents</h3>
       <label>Target Group</label>
       <select id="bulkClass"></select>
       <label>Message</label>
@@ -174,8 +189,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
   }
 
   function populateClasses(classes) {
-    ["feeClass", "bulkClass", "remindClass"].forEach(id => {
+    ["feeClass", "directClass", "bulkClass", "remindClass"].forEach(id => {
       const sel = document.getElementById(id);
+      if (!sel) return;
       sel.innerHTML = `<option value="${id === 'feeClass' ? '' : 'ALL'}">ALL CLASSES</option>` +
         classes.map(c => `<option value="${c}">${c.trim()}</option>`).join("");
     });
@@ -189,6 +205,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     if (id === "logTab") loadLogs();
     if (id === "remindTab") updateReminderPreview();
     if (id === "remindTab") handleRemindClassChange();
+    if (id === "directTab" && directParentsData.length === 0) loadDirectParents();
   }
 
   async function searchFees() {
@@ -213,10 +230,82 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     `).join("");
   }
 
-  function quickSms(phone, name) {
-    document.getElementById("directPhone").value = phone;
-    document.getElementById("directLabel").value = name;
+ let directParentsData = [];
+  const tickedPhones = new Set();
+
+  async function loadDirectParents() {
+    const { url, pin } = getCfg();
+    const className = document.getElementById("directClass").value;
+    const listEl = document.getElementById("directParentList");
+    listEl.textContent = "Loading parents...";
+
+    try {
+      const queryClass = (className && className !== "ALL") ? className : "";
+      const res = await fetch(`${url}?action=students&pin=${encodeURIComponent(pin)}&className=${encodeURIComponent(queryClass)}`);
+      const data = await res.json();
+      if (!data.ok || !data.students.length) {
+        directParentsData = [];
+        listEl.textContent = "No students/parents found in this grade.";
+        renderDirectParents();
+        return;
+      }
+      directParentsData = data.students.filter(s => String(s.phone || "").trim().length > 0);
+      renderDirectParents();
+    } catch (e) {
+      listEl.textContent = "Error loading parents. Please try again.";
+    }
+  }
+
+  function renderDirectParents() {
+    const listEl = document.getElementById("directParentList");
+    const onlyTicked = document.getElementById("showTickedOnly").checked;
+    document.getElementById("tickedCount").textContent = tickedPhones.size;
+
+    const toShow = onlyTicked
+      ? directParentsData.filter(s => tickedPhones.has(s.phone))
+      : directParentsData;
+
+    if (!toShow.length) {
+      listEl.textContent = onlyTicked ? "No parents ticked yet." : "No phone numbers found.";
+      return;
+    }
+
+    listEl.innerHTML = toShow.map(s => {
+      const checked = tickedPhones.has(s.phone) ? "checked" : "";
+      const safePhone = String(s.phone).replace(/'/g, "");
+      return `
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #e2e8f0;margin:0;cursor:pointer;">
+          <input type="checkbox" ${checked} style="width:auto;margin:0;" onchange="toggleDirectPhone('${safePhone}', this.checked)" />
+          <span><b>${s.name}</b> — ${s.phone}</span>
+        </label>
+      `;
+    }).join("");
+  }
+
+  function toggleDirectPhone(phone, isChecked) {
+    if (isChecked) tickedPhones.add(phone);
+    else tickedPhones.delete(phone);
+    document.getElementById("tickedCount").textContent = tickedPhones.size;
+    if (document.getElementById("showTickedOnly").checked) renderDirectParents();
+  }
+
+  function toggleAllDirect(check) {
+    directParentsData.forEach(s => {
+      if (check) tickedPhones.add(s.phone);
+      else tickedPhones.delete(s.phone);
+    });
+    renderDirectParents();
+  }
+
+ function quickSms(phone, name) {
+    if (phone) tickedPhones.add(phone);
+    document.getElementById("showTickedOnly").checked = true;
     document.querySelectorAll(".tabs button")[1].click();
+    if (directParentsData.length === 0) {
+      loadDirectParents();
+    } else {
+      renderDirectParents();
+    }
   }
 
   async function postApi(payload, statusId) {
@@ -235,13 +324,45 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     }
   }
 
-  function sendDirect() {
-    postApi({
-      appAction: "sendDirect",
-      phone: document.getElementById("directPhone").value.trim(),
-      label: document.getElementById("directLabel").value.trim(),
-      message: document.getElementById("directMsg").value.trim()
-    }, "directStatus");
+  async function sendDirect() {
+    const phones = Array.from(tickedPhones);
+    const msg = document.getElementById("directMsg").value.trim();
+    const statusEl = document.getElementById("directStatus");
+
+    if (!phones.length) {
+      statusEl.textContent = "Please tick at least one parent first.";
+      return;
+    }
+    if (!msg) {
+      statusEl.textContent = "Please type a message.";
+      return;
+    }
+    if (!confirm(`Send this SMS to ${phones.length} ticked parent(s)?`)) return;
+
+    const { url, pin } = getCfg();
+    let sent = 0;
+    statusEl.textContent = `Sending 0 / ${phones.length}...`;
+
+    for (let i = 0; i < phones.length; i++) {
+      const phone = phones[i];
+      const match = directParentsData.find(s => s.phone === phone);
+      const label = match ? `${match.name} (${match.className})` : "Direct SMS";
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ appAction: "sendDirect", pin, phone, label, message: msg })
+        });
+        const data = await res.json();
+        if (data.ok) sent++;
+      } catch (e) {
+        // continue with remaining numbers
+      }
+      statusEl.textContent = `Sending ${sent} / ${phones.length}...`;
+    }
+
+    statusEl.textContent = `Done! Sent ${sent} of ${phones.length} SMS message(s).`;
   }
 
   function sendBulk() {
