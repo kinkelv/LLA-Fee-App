@@ -144,6 +144,8 @@
       <button onclick="showTab('bulkTab', this)">Grade / All SMS</button>
       <button onclick="showTab('remindTab', this)">Fee Reminders</button>
       <button onclick="showTab('logTab', this)">Sent SMS Log</button>
+      <button onclick="showTab('manualPayTab', this)">Record Payment</button>
+    <button onclick="showTab('rolloverTab', this)">Term Rollover</button>
     </div>
 
     <!-- FEE LOOKUP -->
@@ -254,6 +256,60 @@
   </div>
 </div>
 
+  <!-- #5 MANUAL CASH / BANK SLIP ENTRY -->
+    <div id="manualPayTab" class="card hidden">
+      <h3>Record Cash / Bank Slip Payment</h3>
+
+      <label>Grade</label>
+      <select id="payClass" onchange="loadPayStudents()"></select>
+
+      <label>Student</label>
+      <select id="payStudent"></select>
+
+      <label>Amount (KES)</label>
+      <input id="payAmount" type="number" min="1" placeholder="e.g. 4500" />
+
+      <label>Payment Mode</label>
+      <select id="payMode">
+        <option value="Cash">Cash</option>
+        <option value="Bank Slip">Bank Slip</option>
+        <option value="Cheque">Cheque</option>
+      </select>
+
+      <label>Receipt / Slip Ref (optional)</label>
+      <input id="payRef" type="text" placeholder="Leave blank to auto-generate" />
+
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;">
+        <input type="checkbox" id="paySendSms" checked style="width:auto;margin:0;" />
+        Send SMS receipt to parent immediately
+      </label>
+
+      <button class="primary" onclick="submitManualPayment()">Record Payment</button>
+      <div id="payStatus" class="status"></div>
+    </div>
+
+    <!-- #6 TERM ROLLOVER / NEXT-TERM RESET -->
+    <div id="rolloverTab" class="card hidden">
+      <h3>Term Rollover / Next-Term Reset</h3>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">
+        Archives all current class balances and the <b>Payments</b> sheet into new snapshot tabs, clears <b>Payments</b> for the new term, and carries forward unpaid balances/overpayments.
+      </p>
+
+      <label>Term Label to Archive</label>
+      <input id="rollLabel" type="text" placeholder="e.g. Term 1 2027" />
+
+      <label>New Term Base Fee (KES) — leave 0 to keep current fee</label>
+      <input id="rollNewFee" type="number" min="0" value="0" />
+
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;">
+        <input type="checkbox" id="rollCarry" checked style="width:auto;margin:0;" />
+        Carry forward closing balance/overpayment credit
+      </label>
+
+      <button class="primary" style="background:#b91c1c;" onclick="runTermRollover()">Archive &amp; Start New Term</button>
+      <div id="rollStatus" class="status"></div>
+    </div>
+  
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9tfhZcJMOONI2NTVESO80xXcuB0SOy51AveOf2ZaIM4KTl6A/exec";
 
@@ -293,7 +349,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
   }
 
   function populateClasses(classes) {
-    ["feeClass", "directClass", "bulkClass", "remindClass"].forEach(id => {
+   ["feeClass", "directClass", "bulkClass", "remindClass", "payClass"].forEach(id => {
       const sel = document.getElementById(id);
       if (!sel) return;
       sel.innerHTML = `<option value="${id === 'feeClass' ? '' : 'ALL'}">ALL CLASSES</option>` +
@@ -310,6 +366,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     if (id === "remindTab") updateReminderPreview();
     if (id === "remindTab") handleRemindClassChange();
     if (id === "directTab" && directParentsData.length === 0) loadDirectParents();
+    if (id === "manualPayTab") loadPayStudents();
   }
 
 async function searchFees() {
@@ -575,6 +632,95 @@ async function searchFees() {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
+  }
+  async function loadPayStudents() {
+    const { url, pin } = getCfg();
+    const className = document.getElementById("payClass").value;
+    const sel = document.getElementById("payStudent");
+    sel.innerHTML = `<option value="">Loading...</option>`;
+    try {
+      const qClass = (className && className !== "ALL") ? className : "";
+      const res = await fetch(`${url}?action=students&pin=${encodeURIComponent(pin)}&className=${encodeURIComponent(qClass)}`);
+      const data = await res.json();
+      if (!data.ok || !data.students.length) {
+        sel.innerHTML = `<option value="">No students found</option>`;
+        return;
+      }
+      sel.innerHTML = data.students.map(s =>
+        `<option value="${s.name.replace(/"/g, "&quot;")}" data-class="${s.className}">${s.name} (${s.className}) — Bal KES ${s.balance.toLocaleString()}</option>`
+      ).join("");
+    } catch (e) {
+      sel.innerHTML = `<option value="">Error loading students</option>`;
+    }
+  }
+
+  async function submitManualPayment() {
+    const { url, pin } = getCfg();
+    const studentSel = document.getElementById("payStudent");
+    const opt = studentSel.options[studentSel.selectedIndex];
+    const studentName = studentSel.value;
+    const className = opt ? opt.getAttribute("data-class") : document.getElementById("payClass").value;
+    const amount = Number(document.getElementById("payAmount").value);
+    const mode = document.getElementById("payMode").value;
+    const ref = document.getElementById("payRef").value.trim();
+    const sendSms = document.getElementById("paySendSms").checked;
+    const statusEl = document.getElementById("payStatus");
+
+    if (!studentName || !className || !amount || amount <= 0) {
+      statusEl.textContent = "Select a student and enter a valid amount.";
+      return;
+    }
+    if (!confirm(`Record KES ${amount.toLocaleString()} (${mode}) for ${studentName}?`)) return;
+
+    statusEl.textContent = "Recording payment...";
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ appAction: "recordPayment", pin, className, studentName, amount, mode, ref, sendSms })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        statusEl.textContent = `Saved! Ref: ${data.ref} · New Balance: KES ${data.newBalance.toLocaleString()}${data.smsSent ? " · SMS sent" : ""}`;
+        document.getElementById("payAmount").value = "";
+        document.getElementById("payRef").value = "";
+        loadPayStudents();
+      } else {
+        statusEl.textContent = data.error || "Failed to record payment.";
+      }
+    } catch (e) {
+      statusEl.textContent = "Error connecting to server.";
+    }
+  }
+
+  async function runTermRollover() {
+    const { url, pin } = getCfg();
+    const archiveLabel = document.getElementById("rollLabel").value.trim();
+    const newTermFee = Number(document.getElementById("rollNewFee").value) || 0;
+    const carryForward = document.getElementById("rollCarry").checked;
+    const statusEl = document.getElementById("rollStatus");
+
+    if (!archiveLabel) {
+      statusEl.textContent = "Enter a term label first (e.g., Term 1 2027).";
+      return;
+    }
+    if (!confirm(`Archive "${archiveLabel}" and CLEAR the Payments sheet for the new term?`)) return;
+    if (!confirm(`Final confirmation: proceed with rollover for "${archiveLabel}"?`)) return;
+
+    statusEl.textContent = "Running term rollover...";
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ appAction: "termRollover", pin, archiveLabel, newTermFee, carryForward })
+      });
+      const data = await res.json();
+      statusEl.textContent = data.ok
+        ? `Done! Archived ${data.archivedCount} student rows to "${data.archivedName}" and reset Payments.`
+        : (data.error || "Rollover failed.");
+    } catch (e) {
+      statusEl.textContent = "Error running rollover.";
+    }
   }
 </script>
 </body>
