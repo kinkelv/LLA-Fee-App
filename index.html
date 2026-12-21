@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GGFAN Little Lambs — Fee & SMS Hub</title>
+  <title>LLA — Fee & SMS Hub</title>
   <style>
     :root { --primary: #0f766e; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -31,16 +31,14 @@
 <div class="container">
   <header>
     <h1>GGFAN Little Lambs Academy</h1>
-    <p>Fee Lookup, SMS Log & Parent Messaging Hub</p>
+    <p>Fee & SMS Hub</p>
   </header>
 
   <div class="card" id="loginCard">
-    <h3>Connect Your Sheet</h3>
-    <label>Apps Script Web App URL (ends in /exec)</label>
-    <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    <h3>Enter PIN</h3>
     <label>Admin PIN</label>
-    <input id="adminPin" type="password" placeholder="Enter your ADMIN_PIN" />
-    <button class="primary" onclick="saveAndLoad()">Connect & Open Dashboard</button>
+    <input id="adminPin" type="password" placeholder="Enter your ADMIN_PIN" onkeydown="if(event.key==='Enter') saveAndLoad()" />
+    <button class="primary" onclick="saveAndLoad()">Unlock</button>
     <div id="loginStatus" class="status"></div>
   </div>
 
@@ -95,29 +93,30 @@
     <div id="remindTab" class="card hidden">
       <h3>Send Custom Fee Reminders (Balance &gt; 0)</h3>
 
-      <label>Target Group</label>
-      <select id="remindClass"></select>
+      <label>Choose Grade</label>
+      <select id="remindClass" onchange="handleRemindClassChange()"></select>
 
-      <label>Payment Deadline Date</label>
+      <label>Deadline Date</label>
       <input id="remindDeadline" type="date" oninput="updateReminderPreview()" />
 
-      <label>Draft SMS Message</label>
+      <label>Draft SMS</label>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
         <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{NAME}')">+ Name</button>
-        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{CLASS}')">+ Class</button>
+        <button type="button" id="insertClassBtn" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{CLASS}')">+ Class</button>
         <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{BALANCE}')">+ Balance</button>
         <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{DEADLINE}')">+ Deadline</button>
       </div>
-      <textarea id="remindTemplate" rows="4" oninput="updateReminderPreview()">Dear Parent, reminder: {NAME} ({CLASS}) has a fee balance of KES {BALANCE}. Kindly clear by {DEADLINE}. MPESA Paybill: 247247, Account Number: 956300#NameClass (No space). Thank you.</textarea>
-<div id="remindCounter" style="font-size:0.8rem;color:var(--muted);margin:-6px 0 10px;text-align:right;">
+      <textarea id="remindTemplate" rows="3" oninput="updateReminderPreview()">Reminder: {NAME} ({CLASS}) fee bal: KES {BALANCE}. Pay by {DEADLINE} via Paybill 247247, Acc 956300. - Little Lambs Academy</textarea>
+
+      <div id="remindCounter" style="font-size:0.8rem;color:var(--muted);margin:-6px 0 10px;text-align:right;">
         0 / 160 chars · 1 SMS segment
       </div>
-      
+
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.85rem;">
         <strong>Preview:</strong> <span id="remindPreview"></span>
       </div>
 
-      <button class="primary" onclick="sendReminders()">Send Reminders</button>
+      <button class="primary" onclick="sendReminders()">Send Fee Reminders</button>
       <div id="remindStatus" class="status"></div>
     </div>
 
@@ -136,29 +135,32 @@
 </div>
 
 <script>
-  const getCfg = () => ({ url: localStorage.getItem("lla_url") || "", pin: localStorage.getItem("lla_pin") || "" });
+const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9tfhZcJMOONI2NTVESO80xXcuB0SOy51AveOf2ZaIM4KTl6A/exec";
+
+  const getCfg = () => ({ url: API_URL, pin: localStorage.getItem("lla_pin") || "" });
 
   window.onload = () => {
-    const { url, pin } = getCfg();
-    if (url && pin) {
-      document.getElementById("apiUrl").value = url;
+    const { pin } = getCfg();
+    if (pin) {
       document.getElementById("adminPin").value = pin;
       saveAndLoad();
     }
   };
 
   async function saveAndLoad() {
-    const url = document.getElementById("apiUrl").value.trim();
     const pin = document.getElementById("adminPin").value.trim();
-    if (!url || !pin) return;
-    localStorage.setItem("lla_url", url);
+    if (!pin) {
+      document.getElementById("loginStatus").textContent = "Please enter your Admin PIN.";
+      return;
+    }
     localStorage.setItem("lla_pin", pin);
-    document.getElementById("loginStatus").textContent = "Connecting...";
+    document.getElementById("loginStatus").textContent = "Unlocking...";
     try {
-      const res = await fetch(`${url}?action=classes&pin=${encodeURIComponent(pin)}`);
+      const res = await fetch(`${API_URL}?action=classes&pin=${encodeURIComponent(pin)}`);
       const data = await res.json();
       if (!data.ok) {
-        document.getElementById("loginStatus").textContent = data.error || "Connection failed.";
+        localStorage.removeItem("lla_pin");
+        document.getElementById("loginStatus").textContent = data.error || "Invalid PIN.";
         return;
       }
       populateClasses(data.classes);
@@ -166,7 +168,7 @@
       document.getElementById("app").classList.remove("hidden");
       searchFees();
     } catch (e) {
-      document.getElementById("loginStatus").textContent = "Error connecting. Check your /exec URL and deployment.";
+      document.getElementById("loginStatus").textContent = "Connection error. Please try again.";
     }
   }
 
@@ -185,6 +187,7 @@
     btn.classList.add("active");
     if (id === "logTab") loadLogs();
     if (id === "remindTab") updateReminderPreview();
+    if (id === "remindTab") handleRemindClassChange();
   }
 
   async function searchFees() {
@@ -265,19 +268,40 @@
     return d.toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" });
   }
 
+  function handleRemindClassChange() {
+    const selected = document.getElementById("remindClass").value;
+    const classBtn = document.getElementById("insertClassBtn");
+    const ta = document.getElementById("remindTemplate");
+
+    if (selected && selected !== "ALL") {
+      // Hide "+ Class" button when a specific grade is chosen
+      classBtn.style.display = "none";
+      // Auto-insert the selected grade if {CLASS} isn't already in the message
+      if (!/\{CLASS\}/i.test(ta.value)) {
+        ta.value = ta.value.replace(/\{NAME\}/i, `{NAME} ({CLASS})`);
+      }
+    } else {
+      // Show "+ Class" button when ALL CLASSES is selected
+      classBtn.style.display = "inline-block";
+    }
+    updateReminderPreview();
+  }
+
   function updateReminderPreview() {
+    const selectedClass = document.getElementById("remindClass").value;
+    const previewClass = (selectedClass && selectedClass !== "ALL") ? selectedClass.trim() : "GRADE 6";
     const tpl = document.getElementById("remindTemplate").value;
     const deadline = formatDeadline(document.getElementById("remindDeadline").value);
+
     const previewText = tpl
       .replace(/\{NAME\}/gi, "JOAN NJERI")
-      .replace(/\{CLASS\}/gi, "GRADE 6")
+      .replace(/\{CLASS\}/gi, previewClass)
       .replace(/\{BALANCE\}/gi, "4,500")
       .replace(/\{DEADLINE\}/gi, deadline);
 
     document.getElementById("remindPreview").textContent = previewText;
 
     const len = previewText.length;
-    // Standard GSM-7 SMS: 160 chars for 1 SMS; 153 chars per segment when concatenated (2+ SMS)
     const segments = len <= 160 ? 1 : Math.ceil(len / 153);
     const counterEl = document.getElementById("remindCounter");
     counterEl.textContent = `${len} / ${len <= 160 ? 160 : segments * 153} chars · ${segments} SMS segment${segments > 1 ? "s" : ""}`;
@@ -286,11 +310,19 @@
 
   function sendReminders() {
     if (!confirm("Send this custom fee reminder to all parents with balance > 0 in this group?")) return;
+    const selectedClass = document.getElementById("remindClass").value;
+    let template = document.getElementById("remindTemplate").value.trim();
+
+    // If a specific grade is selected, lock that grade name in directly before sending
+    if (selectedClass && selectedClass !== "ALL") {
+      template = template.replace(/\{CLASS\}/gi, selectedClass.trim());
+    }
+
     postApi({
       appAction: "sendReminders",
-      className: document.getElementById("remindClass").value,
+      className: selectedClass,
       deadline: formatDeadline(document.getElementById("remindDeadline").value),
-      template: document.getElementById("remindTemplate").value.trim()
+      template: template
     }, "remindStatus");
   }
 
