@@ -91,13 +91,33 @@
       <div id="bulkStatus" class="status"></div>
     </div>
 
-    <!-- FEE REMINDERS -->
+   <!-- FEE REMINDERS -->
     <div id="remindTab" class="card hidden">
-      <h3>Send Automated Fee Reminders (Balance &gt; 0)</h3>
+      <h3>Send Custom Fee Reminders (Balance &gt; 0)</h3>
+
       <label>Target Group</label>
       <select id="remindClass"></select>
-      <p style="font-size:0.85rem;color:var(--muted)">Sends each parent with an unpaid balance a personalized SMS with their child's exact balance and Paybill 247247 / Acc 956300.</p>
-      <button class="primary" onclick="sendReminders()">Send Fee Reminders</button>
+
+      <label>Payment Deadline Date</label>
+      <input id="remindDeadline" type="date" oninput="updateReminderPreview()" />
+
+      <label>Draft SMS Message</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
+        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{NAME}')">+ Name</button>
+        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{CLASS}')">+ Class</button>
+        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{BALANCE}')">+ Balance</button>
+        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{DEADLINE}')">+ Deadline</button>
+      </div>
+      <textarea id="remindTemplate" rows="4" oninput="updateReminderPreview()">Dear Parent, reminder: {NAME} ({CLASS}) has a fee balance of KES {BALANCE}. Kindly clear by {DEADLINE}. MPESA Paybill: 247247, Account Number: 956300#NameClass (No space). Thank you.</textarea>
+<div id="remindCounter" style="font-size:0.8rem;color:var(--muted);margin:-6px 0 10px;text-align:right;">
+        0 / 160 chars · 1 SMS segment
+      </div>
+      
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.85rem;">
+        <strong>Preview:</strong> <span id="remindPreview"></span>
+      </div>
+
+      <button class="primary" onclick="sendReminders()">Send Reminders</button>
       <div id="remindStatus" class="status"></div>
     </div>
 
@@ -164,6 +184,7 @@
     document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     if (id === "logTab") loadLogs();
+    if (id === "remindTab") updateReminderPreview();
   }
 
   async function searchFees() {
@@ -228,11 +249,48 @@
     }, "bulkStatus");
   }
 
+ function insertTag(tag) {
+    const ta = document.getElementById("remindTemplate");
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    ta.value = ta.value.substring(0, start) + tag + ta.value.substring(end);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = start + tag.length;
+    updateReminderPreview();
+  }
+
+  function formatDeadline(val) {
+    if (!val) return "the due date";
+    const d = new Date(val + "T00:00:00");
+    return d.toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  function updateReminderPreview() {
+    const tpl = document.getElementById("remindTemplate").value;
+    const deadline = formatDeadline(document.getElementById("remindDeadline").value);
+    const previewText = tpl
+      .replace(/\{NAME\}/gi, "JOAN NJERI")
+      .replace(/\{CLASS\}/gi, "GRADE 6")
+      .replace(/\{BALANCE\}/gi, "4,500")
+      .replace(/\{DEADLINE\}/gi, deadline);
+
+    document.getElementById("remindPreview").textContent = previewText;
+
+    const len = previewText.length;
+    // Standard GSM-7 SMS: 160 chars for 1 SMS; 153 chars per segment when concatenated (2+ SMS)
+    const segments = len <= 160 ? 1 : Math.ceil(len / 153);
+    const counterEl = document.getElementById("remindCounter");
+    counterEl.textContent = `${len} / ${len <= 160 ? 160 : segments * 153} chars · ${segments} SMS segment${segments > 1 ? "s" : ""}`;
+    counterEl.style.color = segments > 1 ? "#b91c1c" : "var(--muted)";
+  }
+
   function sendReminders() {
-    if (!confirm("Send fee reminders to all parents with balance > 0 in this group?")) return;
+    if (!confirm("Send this custom fee reminder to all parents with balance > 0 in this group?")) return;
     postApi({
       appAction: "sendReminders",
-      className: document.getElementById("remindClass").value
+      className: document.getElementById("remindClass").value,
+      deadline: formatDeadline(document.getElementById("remindDeadline").value),
+      template: document.getElementById("remindTemplate").value.trim()
     }, "remindStatus");
   }
 
