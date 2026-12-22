@@ -543,7 +543,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
 
   const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "logTab", "manualPayTab", "rolloverTab"];
 
-  function goHome() {
+ function goHome() {
+    hideSmsPreviews(false);
     ALL_TABS.forEach(t => {
       const el = document.getElementById(t);
       if (el) el.classList.add("hidden");
@@ -552,7 +553,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     if (home) home.classList.remove("hidden");
   }
 
-  function showTab(id) {
+  function showTab(tabId) {
+    hideSmsPreviews(false);
     const home = document.getElementById("homeView");
     if (home) home.classList.add("hidden");
 
@@ -774,7 +776,7 @@ async function quickSms(phone, name, className, balance) {
     }
   }
 
-  async function sendDirect() {
+ async function sendDirect() {
     const phones = Array.from(tickedPhones);
     const msg = document.getElementById("directMsg").value.trim();
     const statusEl = document.getElementById("directStatus");
@@ -802,7 +804,15 @@ async function quickSms(phone, name, className, balance) {
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ appAction: "sendDirect", pin, phone, label, message: msg })
+          body: JSON.stringify({
+            appAction: "sendDirect",
+            pin,
+            phone,
+            label,
+            name: match ? match.name : "",
+            className: match ? match.className : "",
+            message: msg
+          })
         });
         const data = await res.json();
         if (data.ok) sent++;
@@ -812,16 +822,28 @@ async function quickSms(phone, name, className, balance) {
       statusEl.textContent = `Sending ${sent} / ${phones.length}...`;
     }
 
+    if (sent > 0) {
+      hideSmsPreviews(true); // Clears directMsg and hides directPreviewBox
+    }
     statusEl.textContent = `Done! Sent ${sent} of ${phones.length} SMS message(s).`;
   }
 
-  function sendBulk() {
+ function sendBulk() {
+    const msg = document.getElementById("bulkMsg").value.trim();
+    const statusEl = document.getElementById("bulkStatus");
+    if (!msg) {
+      statusEl.textContent = "Type a message.";
+      return;
+    }
     if (!confirm("Send this SMS to the selected group?")) return;
+
     postApi({
       appAction: "sendBulk",
       className: document.getElementById("bulkClass").value,
-      message: document.getElementById("bulkMsg").value.trim()
+      message: msg
     }, "bulkStatus");
+
+    hideSmsPreviews(true); // Clears bulkMsg and hides bulkPreviewBox
   }
 
  function insertTag(tag) {
@@ -904,11 +926,24 @@ async function quickSms(phone, name, className, balance) {
   }
 
   // Trigger live preview while typing
+let directPreviewTimer, bulkPreviewTimer;
+
   document.getElementById("directMsg")?.addEventListener("input", () => {
     updateSmsPreview("directMsg", "directPreviewBox", "directPreviewText", "directClass", true);
+    clearTimeout(directPreviewTimer);
+    directPreviewTimer = setTimeout(() => {
+      const box = document.getElementById("directPreviewBox");
+      if (box) box.style.display = "none";
+    }, 10000); // Hides after 10 seconds of no typing
   });
+
   document.getElementById("bulkMsg")?.addEventListener("input", () => {
     updateSmsPreview("bulkMsg", "bulkPreviewBox", "bulkPreviewText", "bulkClass", false);
+    clearTimeout(bulkPreviewTimer);
+    bulkPreviewTimer = setTimeout(() => {
+      const box = document.getElementById("bulkPreviewBox");
+      if (box) box.style.display = "none";
+    }, 10000); // Hides after 10 seconds of no typing
   });
 
  function formatDeadline(val) {
@@ -1141,6 +1176,18 @@ async function runTermRollover() {
     el.selectionStart = el.selectionEnd = start + tag.length;
     el.focus();
     el.dispatchEvent(new Event("input")); // Updates live preview immediately
+  }
+  function hideSmsPreviews(clearText = false) {
+    ["directPreviewBox", "bulkPreviewBox"].forEach(id => {
+      const box = document.getElementById(id);
+      if (box) box.style.display = "none";
+    });
+    if (clearText) {
+      ["directMsg", "bulkMsg"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+    }
   }
 </script>
   <!-- STUDENT PAYMENT HISTORY MODAL -->
