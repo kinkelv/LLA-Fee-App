@@ -461,16 +461,25 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
   }
 
 async function searchFees() {
+    const className = document.getElementById("feeClass").value;
+    const tbody = document.getElementById("feesBody");
+
+    // Wait until a specific grade is selected
+    if (!className || className === "ALL") {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Select a grade above to view students.</td></tr>`;
+      return;
+    }
+
     const { url, pin } = getCfg();
     const q = document.getElementById("feeSearch").value.trim();
-    const className = document.getElementById("feeClass").value;
     const res = await fetch(`${url}?action=students&pin=${encodeURIComponent(pin)}&q=${encodeURIComponent(q)}&className=${encodeURIComponent(className)}`);
     const data = await res.json();
-    const tbody = document.getElementById("feesBody");
+
     if (!data.ok || !data.students.length) {
       tbody.innerHTML = `<tr><td colspan="6">No matching students found.</td></tr>`;
       return;
     }
+
     tbody.innerHTML = data.students.map(s => `
       <tr>
         <td><b>${s.name}</b><br><small>${s.parent}</small></td>
