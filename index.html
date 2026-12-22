@@ -487,7 +487,7 @@ async function searchFees() {
         <td>KES ${s.expected.toLocaleString()}</td>
         <td>KES ${s.paid.toLocaleString()}</td>
         <td class="${s.balance > 0 ? 'bal-pos' : 'bal-zero'}">KES ${s.balance.toLocaleString()}</td>
-        <td><button style="padding:4px 8px;cursor:pointer" onclick="quickSms('${s.phone}','${s.name.replace(/'/g,"")}')">SMS</button></td>
+       <td><button style="padding:5px 10px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;" onclick="quickSms('${s.phone}','${s.name.replace(/'/g,"")}','${s.className}',${Number(s.balance) || 0})">SMS</button></td>
       </tr>
     `).join("");
   }
@@ -559,10 +559,29 @@ async function searchFees() {
     renderDirectParents();
   }
 
- function quickSms(phone, name) {
+function quickSms(phone, name, className, balance) {
     if (phone) tickedPhones.add(phone);
     document.getElementById("showTickedOnly").checked = true;
-    document.querySelectorAll(".tabs button")[1].click();
+
+    // Pre-fill the message box with that student's fee balance
+    const firstName = String(name || "").trim().split(/\s+/)[0];
+    const bal = Number(balance) || 0;
+    let balLine;
+    if (bal === 0) {
+      balLine = `Term fee is cleared (Bal: KES 0). Thank you!`;
+    } else if (bal < 0) {
+      balLine = `Credit balance (overpayment): KES ${Math.abs(bal).toLocaleString()}.`;
+    } else {
+      balLine = `Fee balance: KES ${bal.toLocaleString()}.\nPaybill: 247247 Acc: 956300#NameGrade.`;
+    }
+    const msgBox = document.getElementById("directMsg");
+    if (msgBox) {
+      msgBox.value = `Dear Parent, ${firstName} (${className}) ${balLine}\n-GGFAN Little Lambs`;
+    }
+
+    // Open Direct SMS using the new showTab() instead of .tabs button
+    showTab("directTab");
+
     if (directParentsData.length === 0) {
       loadDirectParents();
     } else {
