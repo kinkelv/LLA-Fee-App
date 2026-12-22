@@ -637,7 +637,7 @@ async function searchFees() {
     }
   }
 
-  function renderDirectParents() {
+function renderDirectParents() {
     const listEl = document.getElementById("directParentList");
     const className = document.getElementById("directClass").value;
     const onlyTicked = document.getElementById("showTickedOnly").checked;
@@ -649,9 +649,11 @@ async function searchFees() {
       return;
     }
 
+    const targetGrade = String(className || "").trim().toLowerCase();
+
     const toShow = onlyTicked
       ? directParentsData.filter(s => tickedPhones.has(s.phone))
-      : directParentsData.filter(s => s.className === className);
+      : directParentsData.filter(s => String(s.className || "").trim().toLowerCase() === targetGrade);
 
     if (!toShow.length) {
       listEl.textContent = onlyTicked ? "No parents ticked yet." : "No phone numbers found for this grade.";
