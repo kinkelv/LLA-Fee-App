@@ -654,28 +654,73 @@ async function searchFees() {
     renderDirectParents();
   }
 
-function quickSms(phone, name, className, balance) {
+async function quickSms(phone, name, className, balance) {
+    const normPhone = p => String(p || "").replace(/\D/g, "").slice(-9);
+    const targetKey = normPhone(phone);
+
     if (phone) tickedPhones.add(phone);
     document.getElementById("showTickedOnly").checked = true;
 
-    // Pre-fill the message box with that student's fee balance
-    const firstName = String(name || "").trim().split(/\s+/)[0];
-    const bal = Number(balance) || 0;
-    let balLine;
-    if (bal === 0) {
-      balLine = `Term fee is cleared (Bal: KES 0). Thank you!`;
-    } else if (bal < 0) {
-      balLine = `Credit balance (overpayment): KES ${Math.abs(bal).toLocaleString()}.`;
-    } else {
-      balLine = `Fee balance: KES ${bal.toLocaleString()}.\nPaybill: 247247 Acc: 956300#NameGrade.`;
-    }
     const msgBox = document.getElementById("directMsg");
-    if (msgBox) {
-      msgBox.value = `Dear Parent, ${firstName} (${className}) ${balLine}\n-GGFAN Little Lambs`;
+    if (msgBox) msgBox.value = "Loading sibling balances...";
+
+    // Open Direct SMS right away
+    showTab("directTab");
+
+    // Fetch all students across all grades so we catch siblings in other classes
+    let siblings = [];
+    if (targetKey) {
+      try {
+        const { url, pin } = getCfg();
+        const res = await fetch(`${url}?action=students&pin=${encodeURIComponent(pin)}`);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.students)) {
+          siblings = data.students.filter(s => normPhone(s.phone) === targetKey);
+        }
+      } catch (e) {
+        console.warn("Could not fetch siblings, falling back to single student.", e);
+      }
     }
 
-    // Open Direct SMS using the new showTab() instead of .tabs button
-    showTab("directTab");
+    // Fallback to the clicked student if no siblings list was returned
+    if (siblings.length === 0) {
+      siblings = [{ name, className, balance: Number(balance) || 0 }];
+    }
+
+    let message = "";
+    if (siblings.length === 1) {
+      const s = siblings[0];
+      const firstName = String(s.name || "").trim().split(/\s+/)[0];
+      const bal = Number(s.balance) || 0;
+
+      let balLine;
+      if (bal === 0) {
+        balLine = `Term fee is cleared (Bal: KES 0). Thank you!`;
+      } else if (bal < 0) {
+        balLine = `Credit balance (overpayment): KES ${Math.abs(bal).toLocaleString()}.`;
+      } else {
+        balLine = `Fee balance: KES ${bal.toLocaleString()}.\nPaybill: 247247 Acc: 956300#NameGrade.`;
+      }
+      message = `Dear Parent, ${firstName} (${s.className}) ${balLine}\n-GGFAN Little Lambs`;
+    } else {
+      const hasBalanceDue = siblings.some(s => (Number(s.balance) || 0) > 0);
+      const lines = siblings.map(s => {
+        const firstName = String(s.name || "").trim().split(/\s+/)[0];
+        const bal = Number(s.balance) || 0;
+
+        if (bal === 0) return `- ${firstName} (${s.className}): Cleared (KES 0)`;
+        if (bal < 0) return `- ${firstName} (${s.className}): Credit KES ${Math.abs(bal).toLocaleString()}`;
+        return `- ${firstName} (${s.className}): KES ${bal.toLocaleString()}`;
+      });
+
+      const footer = hasBalanceDue
+        ? `Paybill: 247247 Acc: 956300#NameGrade.`
+        : `All term fees cleared. Thank you!`;
+
+      message = `Dear Parent, fee balance summary:\n${lines.join("\n")}\n${footer}\n-GGFAN Little Lambs`;
+    }
+
+    if (msgBox) msgBox.value = message;
 
     if (directParentsData.length === 0) {
       loadDirectParents();
