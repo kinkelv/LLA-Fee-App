@@ -333,6 +333,12 @@
       </div>
 
       <label>Message</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
+  <small style="width:100%;color:var(--muted);">Tap to insert:</small>
+  <button type="button" onclick="insertTag('directMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
+  <button type="button" onclick="insertTag('directMsg','{grade}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
+  <button type="button" onclick="insertTag('directMsg','{date}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
+</div>
       <textarea id="directMsg" rows="4" placeholder="Type your message (keep under 160 chars for 1 SMS)..."></textarea>
       <button class="primary" onclick="sendDirect()">Send SMS(s)</button>
       <div id="directStatus" class="status"></div>
@@ -345,6 +351,12 @@
       <label>Target Group</label>
       <select id="bulkClass"></select>
       <label>Message</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
+  <small style="width:100%;color:var(--muted);">Tap to insert:</small>
+ <button type="button" onclick="insertTag('directMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
+  <button type="button" onclick="insertTag('bulkMsg','{grade}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
+  <button type="button" onclick="insertTag('bulkMsg','{date}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
+</div>
       <textarea id="bulkMsg" rows="4" placeholder="Dear Parent, ..."></textarea>
       <button class="primary" onclick="sendBulk()">Send Broadcast SMS</button>
       <div id="bulkStatus" class="status"></div>
@@ -1032,6 +1044,15 @@ async function runTermRollover() {
 
   function closeHistory() {
     document.getElementById("historyModal").classList.add("hidden");
+  }
+  function insertTag(textareaId, tag) {
+    const el = document.getElementById(textareaId);
+    if (!el) return;
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    el.value = el.value.slice(0, start) + tag + el.value.slice(end);
+    el.selectionStart = el.selectionEnd = start + tag.length;
+    el.focus();
   }
 </script>
   <!-- STUDENT PAYMENT HISTORY MODAL -->
