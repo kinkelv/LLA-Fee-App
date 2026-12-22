@@ -334,7 +334,7 @@
 
       <label>Message</label>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
-  <small style="width:100%;color:var(--muted);">Tap to insert:</small>
+  <small style="width:100%;color:var(--muted);">Insert:</small>
   <button type="button" onclick="insertTag('directMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
   <button type="button" onclick="insertTag('directMsg','{grade}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
   <button type="button" onclick="insertTag('directMsg','{date}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
@@ -343,6 +343,10 @@
       <button class="primary" onclick="sendDirect()">Send SMS(s)</button>
       <div id="directStatus" class="status"></div>
     </div>
+    <div id="directPreviewBox" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--gold);background:#FAF7F2;font-size:0.86rem;display:none;">
+  <div style="font-size:0.75rem;font-weight:700;color:var(--primary);margin-bottom:4px;">SMS PREVIEW</div>
+  <div id="directPreviewText" style="white-space:pre-wrap;color:#231F20;"></div>
+</div>
 
     <!-- BULK SMS -->
     <div id="bulkTab" class="card hidden">
@@ -352,7 +356,7 @@
       <select id="bulkClass"></select>
       <label>Message</label>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
-  <small style="width:100%;color:var(--muted);">Tap to insert:</small>
+  <small style="width:100%;color:var(--muted);">Insert:</small>
  <button type="button" onclick="insertTag('directMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
   <button type="button" onclick="insertTag('bulkMsg','{grade}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
   <button type="button" onclick="insertTag('bulkMsg','{date}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
@@ -361,7 +365,11 @@
       <button class="primary" onclick="sendBulk()">Send Broadcast SMS</button>
       <div id="bulkStatus" class="status"></div>
     </div>
-
+<div id="bulkPreviewBox" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--gold);background:#FAF7F2;font-size:0.86rem;display:none;">
+  <div style="font-size:0.75rem;font-weight:700;color:var(--primary);margin-bottom:4px;">SMS PREVIEW</div>
+  <div id="bulkPreviewText" style="white-space:pre-wrap;color:#231F20;"></div>
+</div>
+    
    <!-- FEE REMINDERS -->
     <div id="remindTab" class="card hidden">
       <button class="back-btn" onclick="goHome()">Back</button>
@@ -823,6 +831,66 @@ async function quickSms(phone, name, className, balance) {
     ta.selectionStart = ta.selectionEnd = start + tag.length;
     updateReminderPreview();
   }
+  
+  function formatTodayEAT() {
+    return new Date().toLocaleDateString("en-GB", {
+      timeZone: "Africa/Nairobi",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    });
+  }
+
+  function updateSmsPreview(textareaId, boxId, textId, classSelectId, useTicked) {
+    const msgEl = document.getElementById(textareaId);
+    const boxEl = document.getElementById(boxId);
+    const textEl = document.getElementById(textId);
+    if (!msgEl || !boxEl || !textEl) return;
+
+    const raw = msgEl.value;
+    if (!raw.trim()) {
+      boxEl.style.display = "none";
+      return;
+    }
+
+    // Pick a sample student so {fullName} and {grade} look realistic
+    let sampleName = "JOAN MWANGI";
+    let sampleGrade = "GRADE 6";
+    const selectedClass = classSelectId ? (document.getElementById(classSelectId)?.value || "") : "";
+
+    if (Array.isArray(directParentsData) && directParentsData.length > 0) {
+      let match = null;
+      if (useTicked && typeof tickedPhones !== "undefined" && tickedPhones.size > 0) {
+        match = directParentsData.find(s => tickedPhones.has(s.phone));
+      } else if (selectedClass && selectedClass !== "ALL") {
+        match = directParentsData.find(s => s.className === selectedClass);
+      } else {
+        match = directParentsData[0];
+      }
+      if (match) {
+        sampleName = match.name || sampleName;
+        sampleGrade = match.className || selectedClass || sampleGrade;
+      }
+    } else if (selectedClass && selectedClass !== "ALL") {
+      sampleGrade = selectedClass;
+    }
+
+    const preview = raw
+      .replace(/\{fullName\}/gi, sampleName)
+      .replace(/\{grade\}/gi, sampleGrade)
+      .replace(/\{date\}/gi, formatTodayEAT());
+
+    textEl.textContent = preview;
+    boxEl.style.display = "block";
+  }
+
+  // Trigger live preview while typing
+  document.getElementById("directMsg")?.addEventListener("input", () => {
+    updateSmsPreview("directMsg", "directPreviewBox", "directPreviewText", "directClass", true);
+  });
+  document.getElementById("bulkMsg")?.addEventListener("input", () => {
+    updateSmsPreview("bulkMsg", "bulkPreviewBox", "bulkPreviewText", "bulkClass", false);
+  });
 
  function formatDeadline(val) {
     if (!val) return "dd/mm/yyyy";
@@ -1053,6 +1121,7 @@ async function runTermRollover() {
     el.value = el.value.slice(0, start) + tag + el.value.slice(end);
     el.selectionStart = el.selectionEnd = start + tag.length;
     el.focus();
+    el.dispatchEvent(new Event("input")); // Updates live preview immediately
   }
 </script>
   <!-- STUDENT PAYMENT HISTORY MODAL -->
