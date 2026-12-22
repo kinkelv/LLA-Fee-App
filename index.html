@@ -333,11 +333,12 @@
       </div>
 
       <label>Message</label>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
-  <small style="width:100%;color:var(--muted);">Insert:</small>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;">
+  <small style="width:100%;color:var(--muted);">Tap to insert:</small>
   <button type="button" onclick="insertTag('directMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
-  <button type="button" onclick="insertTag('directMsg','{grade}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
-  <button type="button" onclick="insertTag('directMsg','{date}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
+  <button type="button" onclick="insertTag('directMsg',' ({grade}) ')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
+  <button type="button" onclick="openDateInsert('directMsg','directDatePicker')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
+  <input type="date" id="directDatePicker" onchange="insertPickedDate('directMsg', this)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
 </div>
       <textarea id="directMsg" rows="4" placeholder="Type your message (keep under 160 chars for 1 SMS)..."></textarea>
       <button class="primary" onclick="sendDirect()">Send SMS(s)</button>
@@ -355,11 +356,12 @@
       <label>Target Group</label>
       <select id="bulkClass"></select>
       <label>Message</label>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
-  <small style="width:100%;color:var(--muted);">Insert:</small>
- <button type="button" onclick="insertTag('directMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
-  <button type="button" onclick="insertTag('bulkMsg','{grade}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
-  <button type="button" onclick="insertTag('bulkMsg','{date}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;">
+  <small style="width:100%;color:var(--muted);">Tap to insert:</small>
+  <button type="button" onclick="insertTag('bulkMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
+  <button type="button" onclick="insertTag('bulkMsg',' ({grade}) ')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
+  <button type="button" onclick="openDateInsert('bulkMsg','bulkDatePicker')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
+  <input type="date" id="bulkDatePicker" onchange="insertPickedDate('bulkMsg', this)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
 </div>
       <textarea id="bulkMsg" rows="4" placeholder="Dear Parent, ..."></textarea>
       <button class="primary" onclick="sendBulk()">Send Broadcast SMS</button>
@@ -831,8 +833,25 @@ async function quickSms(phone, name, className, balance) {
     ta.selectionStart = ta.selectionEnd = start + tag.length;
     updateReminderPreview();
   }
-  
-  function formatTodayEAT() {
+
+  function openDateInsert(textareaId, pickerId) {
+    const picker = document.getElementById(pickerId);
+    if (!picker) return;
+    picker.value = "";
+    if (typeof picker.showPicker === "function") {
+      picker.showPicker();
+    } else {
+      picker.focus();
+      picker.click();
+    }
+  }
+
+  function insertPickedDate(textareaId, picker) {
+    if (!picker || !picker.value) return;
+    const [yyyy, mm, dd] = picker.value.split("-");
+    const formatted = ` ${dd}/${mm}/${yyyy} `;
+    insertTag(textareaId, formatted);
+  }  function formatTodayEAT() {
     return new Date().toLocaleDateString("en-GB", {
       timeZone: "Africa/Nairobi",
       day: "2-digit",
