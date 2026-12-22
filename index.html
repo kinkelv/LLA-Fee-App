@@ -8,148 +8,194 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="logo.jpg" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <style>
+ <style>
     :root {
       --primary: #74132C;
       --primary-dark: #5A0F22;
       --gold: #F5C419;
       --cream: #F3E2CA;
-      --bg: #FAF6F0;
+      --bg: #F4F6F4;
       --card: #FFFFFF;
       --text: #231F20;
       --muted: #645A5C;
       --border: #E5D7C8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 820px; margin: 0 auto; }
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 16px 20px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      border-bottom: 4px solid var(--gold);
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    header img {
-      width: 60px;
-      height: 60px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 10px;
-      padding: 4px;
-      flex-shrink: 0;
-    }
-    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.2px; }
-    header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--cream); }
-    .card {
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 520px; margin: 0 auto; }
+
+    /* Main Centered App Card */
+    .app-home {
       background: var(--card);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 24px 18px 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      text-align: center;
       margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(116, 19, 44, 0.08);
-      border: 1px solid var(--border);
     }
-    .tabs {
+    .app-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      margin: 0 auto 10px;
+      display: block;
+    }
+    .app-title {
+      margin: 0 0 12px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .clock-box {
+      display: inline-block;
+      background: #F4F5F6;
+      border: 1px solid #E2E5E8;
+      border-radius: 12px;
+      padding: 10px 22px;
+      margin-bottom: 18px;
+    }
+    .clock-time {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Full-width Primary Button + 2-Column Colored Grid */
+    .btn-main {
+      width: 100%;
+      padding: 15px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-bottom: 3px solid var(--gold);
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(116, 19, 44, 0.2);
+    }
+    .btn-main:active { transform: scale(0.98); }
+
+    .btn-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 16px;
     }
-    @media (min-width: 640px) {
-      .tabs {
-        grid-template-columns: repeat(5, 1fr);
-      }
-    }
-    .tabs button {
+    .btn-grid button {
       padding: 14px 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--primary);
-      border-radius: 12px;
-      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      color: #FFFFFF;
       font-weight: 700;
-      font-size: 0.9rem;
-      box-shadow: 0 2px 4px rgba(116, 19, 44, 0.08);
-      border-bottom: 3px solid var(--cream);
-      text-align: center;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       transition: transform 0.1s ease;
     }
-    .tabs button:active {
-      transform: scale(0.97);
+    .btn-grid button:active { transform: scale(0.97); }
+    .bg-navy { background: #1E293B; }
+    .bg-amber { background: #D97706; }
+    .bg-teal { background: #0F766E; }
+    .bg-green { background: #15803D; }
+    .bg-red { background: #B91C1C; }
+    .bg-gold { background: #B45309; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
     }
-    .tabs button.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      border-bottom: 3px solid var(--gold);
+    .back-btn {
+      background: var(--cream);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-bottom: 12px;
     }
     input, select, textarea, button.primary {
       width: 100%;
-      padding: 10px;
+      padding: 11px;
       margin-top: 6px;
       margin-bottom: 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.95rem;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--gold);
-      border-color: var(--primary);
-    }
     button.primary {
       background: var(--primary);
       color: #fff;
       border: none;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       border-bottom: 3px solid var(--gold);
     }
-    button.primary:hover { background: var(--primary-dark); }
-    button.primary:disabled { opacity: 0.6; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th { background: var(--cream); color: var(--primary); }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
     .bal-pos { color: #b91c1c; font-weight: 600; }
     .bal-zero { color: #15803d; font-weight: 600; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .status { font-size: 0.9rem; margin-top: 6px; color: var(--primary); font-weight: 600; }
   </style>
 </head>
 <body>
 <div class="container">
-  <header>
-    <img src="logo.jpg" alt="GGFAN Little Lambs Academy Logo" />
-    <div>
-      <h1>GGFAN Little Lambs Academy</h1>
-      <p>Education for Service · Fee Lookup &amp; SMS Hub</p>
-    </div>
-  </header>
+  <!-- LOGIN CARD -->
+  <div class="card" id="loginCard" style="text-align:center;padding:28px 20px;">
+    <img src="logo.jpg" alt="GGFAN Little Lambs Academy Logo" class="app-logo" />
+    <h1 class="app-title" style="margin-bottom:4px;">Little Lambs Academy</h1>
+    <p style="margin:0 0 18px;font-size:0.85rem;color:var(--muted);">Education for Service · Fee Lookup &amp; SMS Hub</p>
 
-  <div class="card" id="loginCard">
-    <h3>Enter PIN</h3>
-    <label>Admin PIN</label>
+    <label style="display:block;text-align:left;font-weight:600;font-size:0.85rem;">Admin PIN</label>
     <input id="adminPin" type="password" placeholder="Enter your ADMIN_PIN" onkeydown="if(event.key==='Enter') saveAndLoad()" />
     <button class="primary" onclick="saveAndLoad()">Unlock</button>
     <div id="loginStatus" class="status"></div>
   </div>
 
+  <!-- MAIN APP (SHOWN AFTER UNLOCK) -->
   <div id="app" class="hidden">
-    <div class="tabs">
-      <button class="active" onclick="showTab('feesTab', this)">Fee Lookup</button>
-      <button onclick="showTab('directTab', this)">Direct SMS</button>
-      <button onclick="showTab('bulkTab', this)">Grade / All SMS</button>
-      <button onclick="showTab('remindTab', this)">Fee Reminders</button>
-      <button onclick="showTab('logTab', this)">Sent SMS Log</button>
-      <button onclick="showTab('manualPayTab', this)">Record Payment</button>
-    <button onclick="showTab('rolloverTab', this)">Term Rollover</button>
+    <!-- HOME SCREEN (Logo + Clock + Buttons) -->
+    <div id="homeView" class="app-home">
+      <img src="logo.jpg" alt="GGFAN Little Lambs Academy Logo" class="app-logo" />
+      <h1 class="app-title">Little Lambs</h1>
+
+      <div class="clock-box">
+        <div id="liveTime" class="clock-time">--:--:-- --</div>
+        <div id="liveDate" class="clock-date">Loading date...</div>
+      </div>
+
+      <!-- Full-width Main Button -->
+      <button class="btn-main" onclick="showTab('feesTab')">Check Student Fee</button>
+
+      <!-- 2-Column Colored Action Buttons -->
+      <div class="btn-grid">
+        <button class="bg-navy" onclick="showTab('directTab')">Direct SMS</button>
+        <button class="bg-amber" onclick="showTab('bulkTab')">Grade / All SMS</button>
+        <button class="bg-teal" onclick="showTab('remindTab')">Fee Reminders</button>
+        <button class="bg-green" onclick="showTab('manualPayTab')">Record Payment</button>
+        <button class="bg-red" onclick="showTab('rolloverTab')">Term Rollover</button>
+        <button class="bg-gold" onclick="showTab('logTab')">Sent SMS Log</button>
+      </div>
     </div>
 
     <!-- FEE LOOKUP -->
     <div id="feesTab" class="card">
+      <button class="back-btn" onclick="goHome()">Back</button>
       <h3>Check Student Fees</h3>
       <select id="feeClass" onchange="searchFees()"></select>
       <input id="feeSearch" placeholder="Search student, parent, or phone..." />
@@ -173,6 +219,7 @@
 
     <!-- DIRECT SMS -->
     <div id="directTab" class="card hidden">
+      <button class="back-btn" onclick="goHome()">Back</button>
       <h3>SMS Parent(s)</h3>
 
       <label>Select Grade</label>
@@ -201,6 +248,7 @@
 
     <!-- BULK SMS -->
     <div id="bulkTab" class="card hidden">
+      <button class="back-btn" onclick="goHome()">Back</button>
       <h3>SMS Grade / All Parents</h3>
       <label>Target Group</label>
       <select id="bulkClass"></select>
@@ -212,6 +260,7 @@
 
    <!-- FEE REMINDERS -->
     <div id="remindTab" class="card hidden">
+      <button class="back-btn" onclick="goHome()">Back</button>
       <h3>Send Custom Fee Reminders (Balance &gt; 0)</h3>
 
       <label>Choose Grade</label>
@@ -244,6 +293,7 @@
 
     <!-- SMS LOG -->
     <div id="logTab" class="card hidden">
+      <button class="back-btn" onclick="goHome()">Back</button>
       <h3>Recent Sent SMS Log</h3>
       <button class="primary" onclick="loadLogs()">Refresh Log</button>
       <div style="overflow-x:auto">
@@ -258,6 +308,7 @@
 
   <!-- #5 MANUAL CASH / BANK SLIP ENTRY -->
     <div id="manualPayTab" class="card hidden">
+      <button class="back-btn" onclick="goHome()">Back</button>
       <h3>Record Cash / Bank Slip Payment</h3>
 
       <label>Grade</label>
@@ -285,6 +336,7 @@
 
     <!-- #6 TERM ROLLOVER / NEXT-TERM RESET -->
     <div id="rolloverTab" class="card hidden">
+      <button class="back-btn" onclick="goHome()">Back</button>
       <h3>Term Rollover / Next-Term Reset</h3>
       <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">
         Archives all current class balances and the <b>Payments</b> sheet into new snapshot tabs, clears <b>Payments</b> for the new term, and carries forward unpaid balances/overpayments.
@@ -315,28 +367,35 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     }
   };
 
-  async function saveAndLoad() {
+ async function saveAndLoad() {
     const pin = document.getElementById("adminPin").value.trim();
+    const statusEl = document.getElementById("loginStatus");
     if (!pin) {
-      document.getElementById("loginStatus").textContent = "Please enter your Admin PIN.";
+      statusEl.textContent = "Enter PIN.";
       return;
     }
+
     localStorage.setItem("lla_pin", pin);
-    document.getElementById("loginStatus").textContent = "Unlocking...";
+    statusEl.textContent = "Unlocking...";
+
     try {
-      const res = await fetch(`${API_URL}?action=classes&pin=${encodeURIComponent(pin)}`);
+      const { url } = getCfg();
+      const res = await fetch(`${url}?action=classes&pin=${encodeURIComponent(pin)}`);
       const data = await res.json();
+
       if (!data.ok) {
-        localStorage.removeItem("lla_pin");
-        document.getElementById("loginStatus").textContent = data.error || "Invalid PIN.";
+        statusEl.textContent = data.error || "Invalid PIN.";
         return;
       }
-      populateClasses(data.classes);
+
+      populateClasses(data.classes || []);
       document.getElementById("loginCard").classList.add("hidden");
       document.getElementById("app").classList.remove("hidden");
-      searchFees();
+      statusEl.textContent = "";
+
+      goHome(); // <-- Lands on the Logo + Clock + Buttons home screen first
     } catch (e) {
-      document.getElementById("loginStatus").textContent = "Connection error. Please try again.";
+      statusEl.textContent = "Error connecting to server.";
     }
   }
 
@@ -349,14 +408,49 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     });
   }
 
-  function showTab(id, btn) {
-    ["feesTab", "directTab", "bulkTab", "remindTab", "logTab", "manualPayTab", "rolloverTab"].forEach(t => {
+ // Live Clock (Updates every second)
+  function updateLiveClock() {
+    const now = new Date();
+    const timeEl = document.getElementById("liveTime");
+    const dateEl = document.getElementById("liveDate");
+    if (timeEl) {
+      timeEl.textContent = now.toLocaleTimeString("en-US", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+      });
+    }
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString("en-US", {
+        weekday: "long", month: "short", day: "numeric", year: "numeric"
+      });
+    }
+  }
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
+
+  const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "logTab", "manualPayTab", "rolloverTab"];
+
+  function goHome() {
+    ALL_TABS.forEach(t => {
       const el = document.getElementById(t);
       if (el) el.classList.add("hidden");
     });
-    document.getElementById(id).classList.remove("hidden");
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+    const home = document.getElementById("homeView");
+    if (home) home.classList.remove("hidden");
+  }
+
+  function showTab(id) {
+    const home = document.getElementById("homeView");
+    if (home) home.classList.add("hidden");
+
+    ALL_TABS.forEach(t => {
+      const el = document.getElementById(t);
+      if (el) el.classList.add("hidden");
+    });
+
+    const target = document.getElementById(id);
+    if (target) target.classList.remove("hidden");
+
+    if (id === "feesTab") searchFees();
     if (id === "logTab") loadLogs();
     if (id === "remindTab") {
       updateReminderPreview();
