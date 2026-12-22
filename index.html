@@ -151,6 +151,65 @@
     .bal-zero { color: #15803d; font-weight: 600; }
     .hidden { display: none !important; }
     .status { font-size: 0.9rem; margin-top: 6px; color: var(--primary); font-weight: 600; }
+
+   /* Student Payment History Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 460px;
+      max-height: 82vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      border-top: 5px solid var(--primary);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; color: var(--primary); font-size: 1.1rem; }
+    .modal-close {
+      background: var(--cream);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--cream);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 14px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+    .summary-strip b { display: block; font-size: 0.9rem; color: var(--primary); margin-top: 2px; }
+    .student-link {
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -482,7 +541,10 @@ async function searchFees() {
 
     tbody.innerHTML = data.students.map(s => `
       <tr>
-        <td><b>${s.name}</b><br><small>${s.parent}</small></td>
+        <td>
+          <b class="student-link" onclick="openHistory('${s.name.replace(/'/g,"\\'")}','${s.className}',${Number(s.expected)||0},${Number(s.paid)||0},${Number(s.balance)||0})">${s.name}</b><br>
+          <small>${s.parent}</small>
+        </td>
         <td>${s.className}</td>
         <td>KES ${s.expected.toLocaleString()}</td>
         <td>KES ${s.paid.toLocaleString()}</td>
@@ -837,7 +899,75 @@ async function runTermRollover() {
       statusEl.textContent = "Error running rollover.";
     }
   }
+  async function openHistory(studentName, className, expected, paid, balance) {
+    document.getElementById("histStudentName").textContent = studentName;
+    document.getElementById("histStudentClass").textContent = className;
+    document.getElementById("histFee").textContent = `KES ${expected.toLocaleString()}`;
+    document.getElementById("histPaid").textContent = `KES ${paid.toLocaleString()}`;
+    document.getElementById("histBal").textContent = `KES ${balance.toLocaleString()}`;
 
+    const bodyEl = document.getElementById("histBody");
+    bodyEl.innerHTML = `<p style="text-align:center;color:var(--muted);">Loading payments...</p>`;
+    document.getElementById("historyModal").classList.remove("hidden");
+
+    const { url, pin } = getCfg();
+    try {
+      const res = await fetch(`${url}?action=history&pin=${encodeURIComponent(pin)}&className=${encodeURIComponent(className)}&studentName=${encodeURIComponent(studentName)}`);
+      const data = await res.json();
+
+      if (!data.ok || !data.history.length) {
+        bodyEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:12px 0;">No payments recorded yet this term.</p>`;
+        return;
+      }
+
+      bodyEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Ref</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.history.map(h => `
+              <tr>
+                <td>${h.date}</td>
+                <td><b>${h.ref}</b><br><small style="color:var(--muted);">${h.source}</small></td>
+                <td style="color:#15803d;font-weight:700;">KES ${h.amount.toLocaleString()}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    } catch (e) {
+      bodyEl.innerHTML = `<p style="color:#b91c1c;text-align:center;">Error loading payment history.</p>`;
+    }
+  }
+
+  function closeHistory() {
+    document.getElementById("historyModal").classList.add("hidden");
+  }
 </script>
+  <!-- STUDENT PAYMENT HISTORY MODAL -->
+  <div id="historyModal" class="modal-overlay hidden" onclick="if(event.target===this) closeHistory()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="histStudentName">Student Name</h3>
+          <small id="histStudentClass" style="color:var(--muted);">Grade</small>
+        </div>
+        <button class="modal-close" onclick="closeHistory()">✕</button>
+      </div>
+
+      <div class="summary-strip">
+        <div>Fee<b id="histFee">KES 0</b></div>
+        <div>Paid<b id="histPaid">KES 0</b></div>
+        <div>Balance<b id="histBal">KES 0</b></div>
+      </div>
+
+      <div id="histBody" style="font-size:0.84rem;">Loading payment history...</div>
+    </div>
+  </div>
 </body>
 </html>
