@@ -368,7 +368,7 @@
         <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{BALANCE}')">+ Balance</button>
         <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{DEADLINE}')">+ Deadline</button>
       </div>
-      <textarea id="remindTemplate" rows="3" oninput="updateReminderPreview()">Dear Parent, reminder: {NAME} ({CLASS}) fee bal KES {BALANCE}. Please pay before {DEADLINE}. Paybill: 247247 Acc: 956300#NameGrade. -GGFAN Little Lambs.</textarea>
+      <textarea id="remindTemplate" rows="3" oninput="updateReminderPreview()">Dear Parent, reminder: {NAME} ({CLASS}) fee bal KES {BALANCE}. Please pay before {DEADLINE}. Paybill: 247247 Acc: 956300#NameGrade. - GGFAN Little Lambs.</textarea>
 
       <div id="remindCounter" style="font-size:0.8rem;color:var(--muted);margin:-6px 0 10px;text-align:right;">
         0 / 160 chars · 1 SMS segment
@@ -701,7 +701,7 @@ async function quickSms(phone, name, className, balance) {
       } else {
         balLine = `Fee balance: KES ${bal.toLocaleString()}.\nPaybill: 247247 Acc: 956300#NameGrade.`;
       }
-      message = `Dear Parent, ${firstName} (${s.className}) ${balLine}\n-GGFAN Little Lambs`;
+      message = `Dear Parent, ${firstName} (${s.className}) ${balLine}\n- GGFAN Little Lambs.`;
     } else {
       const hasBalanceDue = siblings.some(s => (Number(s.balance) || 0) > 0);
       const lines = siblings.map(s => {
@@ -717,7 +717,7 @@ async function quickSms(phone, name, className, balance) {
         ? `Paybill: 247247 Acc: 956300#NameGrade.`
         : `All term fees cleared. Thank you!`;
 
-      message = `Dear Parent, fee balance summary:\n${lines.join("\n")}\n${footer}\n-GGFAN Little Lambs`;
+      message = `Dear Parent, fee balance summary:\n${lines.join("\n")}\n${footer}\n- GGFAN Little Lambs.`;
     }
 
     if (msgBox) msgBox.value = message;
