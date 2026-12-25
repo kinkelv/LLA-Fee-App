@@ -273,6 +273,9 @@
         <button class="bg-teal" onclick="showTab('remindTab')">Fee Reminders</button>
         <button class="bg-green" onclick="showTab('manualPayTab')">Record Payment</button>
         <button class="bg-red" onclick="showTab('rolloverTab')">Term Rollover</button>
+        <button onclick="printWeeklyReceipts()" style="background:#74132C;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">
+  Weekly Receipts
+</button>
         <button class="bg-gold" onclick="showTab('logTab')">Sent SMS Log</button>
       </div>
     </div>
@@ -1507,6 +1510,164 @@ function printFeeStatement() {
       </html>
     `);
     win.document.close();
+  }
+  
+  async function printWeeklyReceipts() {
+    const btn = event && event.currentTarget;
+    if (btn) { btn.disabled = true; btn.textContent = "Loading receipts..."; }
+
+    try {
+      // Uses your existing Apps Script Web App URL variable (replace SCRIPT_URL if named differently)
+      const res = await fetch(`${SCRIPT_URL}?action=getWeeklyReceipts&mark=true`);
+      const data = await res.json();
+
+      if (!data.ok || !data.receipts || data.receipts.length === 0) {
+        alert(data.error || "No payments found from Monday to now.");
+        return;
+      }
+
+      const formatRef = (rawRef, method) => {
+        const text = `${rawRef || ""} ${method || ""}`.trim();
+        const mpesaMatch = text.match(/MPESA\s+Ref\.?\s*[:#-]?\s*([A-Z0-9]{8,12})/i)
+          || text.match(/([A-Z]{2,4}[A-Z0-9]{6,8})/);
+        if (mpesaMatch) {
+          return `Mpesa: ${mpesaMatch[1].toUpperCase()}`;
+        }
+        const cleanRef = (rawRef || "")
+          .replace(/unallocated|allocated/gi, "")
+          .replace(/956300\s*\S*/gi, "")
+          .replace(/#[\w-]+/g, "")
+          .replace(/^[-–—/\s]+|[-–—/\s]+$/g, "")
+          .trim();
+        const cleanMethod = (method || "")
+          .replace(/unallocated|allocated/gi, "")
+          .replace(/956300\s*\S*/gi, "")
+          .replace(/#[\w-]+/g, "")
+          .trim();
+        const hasRealRef = cleanRef && !/^(n\/?a|none|nil|-+|manual|payment)$/i.test(cleanRef);
+        return hasRealRef ? cleanRef : (cleanMethod || cleanRef || "Payment");
+      };
+
+      const kes = (n) => "KES " + Number(n || 0).toLocaleString("en-KE", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      const printedOn = new Date().toLocaleString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
+      const logoUrl = new URL("logo.jpg", window.location.href).href;
+
+      const buildCopy = (r, copyLabel) => {
+        const rowsHtml = r.payments.map(p => `
+          <tr>
+            <td>${p.date}</td>
+            <td><b>${formatRef(p.ref, p.method)}</b></td>
+            <td>${kes(p.amount)}</td>
+          </tr>
+        `).join("");
+
+        return `
+          <div class="receipt">
+            <div class="copy-tag">${copyLabel}</div>
+            <div class="header">
+              <img src="${logoUrl}" alt="GGFAN Little Lambs Academy Logo" />
+              <div>
+                <h1>GGFAN Little Lambs Academy</h1>
+                <p>Education for Service · Official Fee Statement</p>
+              </div>
+            </div>
+            <div class="meta">
+              <div><strong>Student:</strong> ${r.name}<br><strong>Class:</strong> ${r.grade}</div>
+              <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Paybill:</strong> 247247 · Acc: 956300#NameGrade</div>
+            </div>
+            <div class="summary">
+              <div>Total Fee<b>${kes(r.fee)}</b></div>
+              <div>Total Paid<b>${kes(r.paid)}</b></div>
+              <div>Balance<b>${kes(r.bal)}</b></div>
+            </div>
+            <h3>Payment History (This Term)</h3>
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Ref</th><th>Amount</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr class="total-row"><td colspan="2" style="text-align:right;">Total Paid</td><td>${kes(r.paid)}</td></tr>
+                <tr class="balance-row"><td colspan="2" style="text-align:right;">Balance</td><td>${kes(r.bal)}</td></tr>
+              </tfoot>
+            </table>
+            <div class="footer">
+              <div class="system-note">System-generated statement — GGFAN Little Lambs Academy</div>
+              <div class="sign-block">Stamp / Sign: _________________________</div>
+            </div>
+          </div>
+        `;
+      };
+
+      const pagesHtml = data.receipts.map(r => `
+        <div class="sheet">
+          ${buildCopy(r, "Parent Copy")}
+          ${buildCopy(r, "School Copy")}
+        </div>
+      `).join("");
+
+      const win = window.open("", "_blank", "width=1100,height=750");
+      if (!win) {
+        alert("Please allow pop-ups for this site to print statements.");
+        return;
+      }
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <title>Weekly Fee Statements (${data.from} - ${data.to})</title>
+          <style>
+            * { box-sizing: border-box; }
+            body { font-family: system-ui, -apple-system, sans-serif; color: #231F20; margin: 0; padding: 0; background: #fff; }
+            .sheet {
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              width: 100%;
+              padding: 8mm;
+              page-break-after: always;
+              break-after: page;
+            }
+            .sheet:last-child { page-break-after: auto; break-after: auto; }
+            .receipt { padding: 14px 18px; font-size: 0.78rem; }
+            .receipt:first-child { border-right: 1px dashed #999; }
+            .copy-tag { text-align: right; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #645A5C; margin-bottom: 4px; }
+            .header { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #74132C; padding-bottom: 8px; margin-bottom: 10px; }
+            .header img { width: 68px; height: 68px; object-fit: contain; }
+            .header h1 { margin: 0; color: #74132C; font-size: 1.02rem; }
+            .header p { margin: 1px 0 0; font-size: 0.72rem; color: #645A5C; }
+            .meta { display: flex; justify-content: space-between; font-size: 0.74rem; line-height: 1.35; margin-bottom: 10px; }
+            .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #F3E2CA; border-radius: 6px; padding: 8px; text-align: center; margin-bottom: 10px; font-size: 0.72rem; }
+            .summary b { display: block; color: #74132C; font-size: 0.86rem; margin-top: 2px; }
+            h3 { color: #74132C; margin: 0 0 6px; font-size: 0.8rem; }
+            table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+            th { background: #74132C; color: #fff; text-align: left; padding: 5px 6px; }
+            td { padding: 5px 6px; border-bottom: 1px solid #E5D7C8; }
+            .total-row td { border-top: 2px solid #74132C; background: #FDF7EE; font-weight: 800; color: #74132C; font-size: 0.78rem; }
+            .balance-row td { border-top: 1px solid #E5D7C8; border-bottom: 2px solid #74132C; background: #FDF7EE; font-weight: 800; color: #231F20; font-size: 0.78rem; }
+            .footer { margin-top: 22px; border-top: 1px solid #E5D7C8; padding-top: 8px; text-align: center; }
+            .system-note { font-size: 0.65rem; color: #645A5C; margin-bottom: 26px; }
+            .sign-block { font-size: 0.76rem; font-weight: 700; color: #231F20; }
+            @media print {
+              @page { size: A4 landscape; margin: 0; }
+            }
+          </style>
+        </head>
+        <body>
+          ${pagesHtml}
+          <script>
+            window.onload = () => { setTimeout(() => { window.print(); }, 300); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    } catch (err) {
+      alert("Error loading weekly receipts: " + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "🖨 Weekly Receipts (Mon–Now)"; }
+    }
   }
   
   function insertTag(textareaId, tag) {
