@@ -147,9 +147,10 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th { background: var(--cream); color: var(--primary); }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
-    .bal-pos { color: #b91c1c; font-weight: 600; }     /* Unpaid / Nothing paid yet (Red) */
-    .bal-partial { color: #c2410c; font-weight: 600; } /* Partial payment made (Dark Orange) */
-    .bal-zero { color: #15803d; font-weight: 600; }    /* Cleared / Overpaid (Green) */
+    .bal-pos { color: #b91c1c; font-weight: 600; }      /* Unpaid balance (Red) */
+    .bal-partial { color: #1d4ed8; font-weight: 600; }  /* Partial balance (Dark Blue) */
+    .bal-zero { color: #15803d; font-weight: 600; }     /* Cleared / Overpaid (Green) */
+    .paid-partial { color: #b45309; font-weight: 600; } /* Partial amount paid (Rich Logo Gold) */
     .hidden { display: none !important; }
     .status { font-size: 0.9rem; margin-top: 6px; color: var(--primary); font-weight: 600; }
 
@@ -597,7 +598,7 @@ async function searchFees() {
       return;
     }
 
-    tbody.innerHTML = data.students.map(s => `
+   tbody.innerHTML = data.students.map(s => `
       <tr>
         <td>
           <b class="student-link" onclick="openHistory('${s.name.replace(/'/g,"\\'")}','${s.className}',${Number(s.expected)||0},${Number(s.paid)||0},${Number(s.balance)||0})">${s.name}</b><br>
@@ -605,9 +606,9 @@ async function searchFees() {
         </td>
         <td>${s.className}</td>
         <td>KES ${s.expected.toLocaleString()}</td>
-        <td>KES ${s.paid.toLocaleString()}</td>
-     <td class="${s.balance <= 0 ? 'bal-zero' : (Number(s.paid) > 0 ? 'bal-partial' : 'bal-pos')}">KES ${s.balance.toLocaleString()}</td>
-       <td><button style="padding:5px 10px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;" onclick="quickSms('${s.phone}','${s.name.replace(/'/g,"")}','${s.className}',${Number(s.balance) || 0})">SMS</button></td>
+        <td class="${Number(s.paid) > 0 && Number(s.balance) > 0 ? 'paid-partial' : ''}">KES ${s.paid.toLocaleString()}</td>
+        <td class="${s.balance <= 0 ? 'bal-zero' : (Number(s.paid) > 0 ? 'bal-partial' : 'bal-pos')}">KES ${s.balance.toLocaleString()}</td>
+        <td><button style="padding:5px 10px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;" onclick="quickSms('${s.phone}','${s.name.replace(/'/g,"")}','${s.className}',${Number(s.balance) || 0})">SMS</button></td>
       </tr>
     `).join("");
   }
