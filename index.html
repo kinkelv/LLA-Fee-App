@@ -1293,7 +1293,10 @@
           th { background: #74132C; color: #fff; text-align: left; padding: 8px; }
           td { padding: 8px; border-bottom: 1px solid #E5D7C8; }
           .footer { margin-top: 28px; font-size: 0.78rem; color: #645A5C; border-top: 1px solid #E5D7C8; padding-top: 10px; display: flex; justify-content: space-between; }
-          @media print { body { margin: 12px; } }
+          @media print {
+            @page { margin: 0; }
+            body { margin: 16mm; }
+          }
         </style>
       </head>
       <body>
