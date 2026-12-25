@@ -1274,37 +1274,24 @@ function printFeeStatement() {
       rows.forEach(r => {
         const refCell = r.cells[1];
         if (refCell) {
-          const bTag = refCell.querySelector("b");
-          const smallTag = refCell.querySelector("small");
           const fullText = refCell.textContent.trim();
 
-          // 1. Look for "MPESA Ref CODE" anywhere in the cell
+          // 1. Extract M-Pesa code right after "MPESA Ref"
           const mpesaMatch = fullText.match(/MPESA\s+Ref\.?\s*[:#-]?\s*([A-Z0-9]{8,12})/i);
-          // 2. Fallback: look for a standard 10-character M-Pesa code (e.g. ULGDA65YWJ, ULI9S6L3A0)
+          // 2. Fallback: any standalone 10-char M-Pesa code (e.g., ULGDA65YWJ, ULI9S6L3A0)
           const codeMatch = mpesaMatch || fullText.match(/\b([A-Z]{2,4}[A-Z0-9]{6,8})\b/);
 
-          if (codeMatch && bTag) {
-            bTag.textContent = codeMatch[1].toUpperCase();
-            if (smallTag) smallTag.textContent = "M-Pesa";
+          if (codeMatch) {
+            refCell.innerHTML = `<b>${codeMatch[1].toUpperCase()}</b><br><small style="color:#645A5C;">M-Pesa</small>`;
           } else {
-            // 3. Fallback for non-M-Pesa entries (Cash, Bank, etc.)
-            if (bTag) {
-              bTag.textContent = bTag.textContent
-                .replace(/956300\s*\S*/gi, "")
-                .replace(/unallocated/gi, "")
-                .replace(/#[\w-]+/g, "")
-                .split(/[\s/|,-]+/)
-                .filter(Boolean)[0] || "Payment";
-            }
-            if (smallTag) {
-              smallTag.textContent = smallTag.textContent
-                .replace(/956300\s*\S*/gi, "")
-                .replace(/unallocated/gi, "")
-                .replace(/#[\w-]+/g, "")
-                .replace(/\(\s*\)/g, "")
-                .replace(/\s{2,}/g, " ")
-                .trim();
-            }
+            // Non-M-Pesa fallback (Cash, Bank, etc.)
+            const clean = fullText
+              .replace(/956300\s*\S*/gi, "")
+              .replace(/unallocated/gi, "")
+              .replace(/#[\w-]+/g, "")
+              .replace(/\s{2,}/g, " ")
+              .trim();
+            refCell.innerHTML = `<b>${clean || "Payment"}</b>`;
           }
         }
         tbody.appendChild(r);
