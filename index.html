@@ -1276,28 +1276,31 @@ function printFeeStatement() {
         if (refCell) {
           const bTag = refCell.querySelector("b");
           const smallTag = refCell.querySelector("small");
-          const fullText = `${bTag ? bTag.textContent : ""} ${smallTag ? smallTag.textContent : ""}`.trim();
+          const fullText = refCell.textContent.trim();
 
-          // 1. If it's an M-Pesa message ("Via MPESA Ref ULGDA65YWJ"), extract just that code
-          const mpesaMatch = fullText.match(/MPESA\s+Ref\.?\s+([A-Z0-9]{8,12})/i);
-          if (mpesaMatch) {
-            if (bTag) bTag.textContent = mpesaMatch[1].toUpperCase();
+          // 1. Look for "MPESA Ref CODE" anywhere in the cell
+          const mpesaMatch = fullText.match(/MPESA\s+Ref\.?\s*[:#-]?\s*([A-Z0-9]{8,12})/i);
+          // 2. Fallback: look for a standard 10-character M-Pesa code (e.g. ULGDA65YWJ, ULI9S6L3A0)
+          const codeMatch = mpesaMatch || fullText.match(/\b([A-Z]{2,4}[A-Z0-9]{6,8})\b/);
+
+          if (codeMatch && bTag) {
+            bTag.textContent = codeMatch[1].toUpperCase();
             if (smallTag) smallTag.textContent = "M-Pesa";
           } else {
-            // 2. Otherwise (e.g. Manual/Cash/Bank), drop "unallocated" and student tags
+            // 3. Fallback for non-M-Pesa entries (Cash, Bank, etc.)
             if (bTag) {
-              const rawRef = bTag.textContent.trim();
-              bTag.textContent = rawRef
-                .replace(/unallocated/gi, "")
+              bTag.textContent = bTag.textContent
                 .replace(/956300\s*\S*/gi, "")
-                .split(/[\s#/|-]+/)
-                .filter(Boolean)[0] || rawRef;
+                .replace(/unallocated/gi, "")
+                .replace(/#[\w-]+/g, "")
+                .split(/[\s/|,-]+/)
+                .filter(Boolean)[0] || "Payment";
             }
             if (smallTag) {
               smallTag.textContent = smallTag.textContent
-                .replace(/#[\w-]+/g, "")
-                .replace(/unallocated/gi, "")
                 .replace(/956300\s*\S*/gi, "")
+                .replace(/unallocated/gi, "")
+                .replace(/#[\w-]+/g, "")
                 .replace(/\(\s*\)/g, "")
                 .replace(/\s{2,}/g, " ")
                 .trim();
