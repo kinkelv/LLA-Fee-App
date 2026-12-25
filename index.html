@@ -263,21 +263,21 @@
         <div id="liveDate" class="clock-date">Loading date...</div>
       </div>
 
-      <!-- Full-width Main Button -->
+     <!-- Full-width Main Button -->
       <button class="btn-main" onclick="showTab('feesTab')">Check Student Fee</button>
 
-      <!-- 2-Column Colored Action Buttons -->
+      <!-- 2-Column Colored Action Buttons (6 buttons = 3 even rows) -->
       <div class="btn-grid">
         <button class="bg-navy" onclick="showTab('directTab')">Direct SMS</button>
         <button class="bg-amber" onclick="showTab('bulkTab')">Grade / All SMS</button>
         <button class="bg-teal" onclick="showTab('remindTab')">Fee Reminders</button>
         <button class="bg-green" onclick="showTab('manualPayTab')">Record Payment</button>
         <button class="bg-red" onclick="showTab('rolloverTab')">Term Rollover</button>
-        <button onclick="printWeeklyReceipts()" style="background:#74132C;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">
-  Weekly Receipts
-</button>
-        <button class="bg-gold" onclick="showTab('logTab')">Sent SMS Log</button>
+        <button onclick="printWeeklyReceipts()" style="background:#74132C;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">New Receipts</button>
       </div>
+
+      <!-- Full-width Bottom Button -->
+      <button class="btn-main bg-gold" onclick="showTab('logTab')" style="margin-top:10px;">SMS Log</button>
     </div>
 
     <!-- FEE LOOKUP -->
@@ -1518,7 +1518,7 @@ function printFeeStatement() {
 
     try {
       // Uses your existing Apps Script Web App URL variable (replace SCRIPT_URL if named differently)
-      const res = await fetch(`${SCRIPT_URL}?action=getWeeklyReceipts&mark=true`);
+      const res = await fetch(`${API_URL}?action=getWeeklyReceipts&mark=true`);
       const data = await res.json();
 
       if (!data.ok || !data.receipts || data.receipts.length === 0) {
@@ -1666,7 +1666,7 @@ function printFeeStatement() {
     } catch (err) {
       alert("Error loading weekly receipts: " + err.message);
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "🖨 Weekly Receipts (Mon–Now)"; }
+      if (btn) { btn.disabled = false; btn.textContent = "Error Receipts"; }
     }
   }
   
