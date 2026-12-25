@@ -1518,7 +1518,8 @@ function printFeeStatement() {
 
     try {
       // Uses your existing Apps Script Web App URL variable (replace SCRIPT_URL if named differently)
-      const res = await fetch(`${API_URL}?action=getWeeklyReceipts&mark=true`);
+   const { url, token } = getCfg();
+const res = await fetch(`${url}?action=getWeeklyReceipts&mark=true&token=${encodeURIComponent(token)}`);
       const data = await res.json();
 
       if (!data.ok || !data.receipts || data.receipts.length === 0) {
