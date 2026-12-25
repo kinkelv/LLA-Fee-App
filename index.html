@@ -1272,10 +1272,37 @@ function printFeeStatement() {
       // Reverse rows so earliest payment is on top and most recent is below
       const rows = Array.from(tbody.querySelectorAll("tr")).reverse();
       rows.forEach(r => {
-        // Remove "#andrianG6" (or any "#..." student detail) from the Ref column
         const refCell = r.cells[1];
         if (refCell) {
-          refCell.innerHTML = refCell.innerHTML.replace(/#[\w-]+/g, "").trim();
+          const bTag = refCell.querySelector("b");
+          const smallTag = refCell.querySelector("small");
+          const fullText = `${bTag ? bTag.textContent : ""} ${smallTag ? smallTag.textContent : ""}`.trim();
+
+          // 1. If it's an M-Pesa message ("Via MPESA Ref ULGDA65YWJ"), extract just that code
+          const mpesaMatch = fullText.match(/MPESA\s+Ref\.?\s+([A-Z0-9]{8,12})/i);
+          if (mpesaMatch) {
+            if (bTag) bTag.textContent = mpesaMatch[1].toUpperCase();
+            if (smallTag) smallTag.textContent = "M-Pesa";
+          } else {
+            // 2. Otherwise (e.g. Manual/Cash/Bank), drop "unallocated" and student tags
+            if (bTag) {
+              const rawRef = bTag.textContent.trim();
+              bTag.textContent = rawRef
+                .replace(/unallocated/gi, "")
+                .replace(/956300\s*\S*/gi, "")
+                .split(/[\s#/|-]+/)
+                .filter(Boolean)[0] || rawRef;
+            }
+            if (smallTag) {
+              smallTag.textContent = smallTag.textContent
+                .replace(/#[\w-]+/g, "")
+                .replace(/unallocated/gi, "")
+                .replace(/956300\s*\S*/gi, "")
+                .replace(/\(\s*\)/g, "")
+                .replace(/\s{2,}/g, " ")
+                .trim();
+            }
+          }
         }
         tbody.appendChild(r);
       });
