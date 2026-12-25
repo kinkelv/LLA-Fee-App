@@ -1,4 +1,4 @@
-const CACHE_NAME = "lla-app-v2"; // Bump this number (v3, v4...) whenever you update index.html
+const CACHE_NAME = "lla-app-v3"; // Bump this number (v3, v4...) whenever you update index.html
 const ASSETS = ["./", "./index.html", "./logo.jpg", "./manifest.json"];
 
 self.addEventListener("install", event => {
