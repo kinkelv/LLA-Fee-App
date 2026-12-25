@@ -154,7 +154,7 @@
     .hidden { display: none !important; }
     .status { font-size: 0.9rem; margin-top: 6px; color: var(--primary); font-weight: 600; }
 
-   /* Student Payment History Modal */
+    /* Student Payment History Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -212,38 +212,17 @@
       text-decoration-color: var(--gold);
       cursor: pointer;
     }
-   /* FULL-WIDTH LAYOUT ON COMPUTERS / TABLETS */
+
+    /* FULL-WIDTH LAYOUT ON COMPUTERS / TABLETS */
     @media (min-width: 768px) {
-      body {
-        padding: 20px 28px;
-      }
-      .container {
-        max-width: 100%;
-      }
-      .app-home {
-        max-width: 960px;
-        margin: 0 auto 20px;
-        padding: 32px 40px;
-      }
-      .btn-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 14px;
-      }
-      .card {
-        width: 100%;
-        padding: 24px 28px;
-      }
-      table {
-        font-size: 0.92rem;
-      }
-      th, td {
-        padding: 10px 12px;
-      }
-      /* Keep login box tidy on big screens */
-      #loginCard {
-        max-width: 440px;
-        margin: 40px auto;
-      }
+      body { padding: 20px 28px; }
+      .container { max-width: 100%; }
+      .app-home { max-width: 960px; margin: 0 auto 20px; padding: 32px 40px; }
+      .btn-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .card { width: 100%; padding: 24px 28px; }
+      table { font-size: 0.92rem; }
+      th, td { padding: 10px 12px; }
+      #loginCard { max-width: 440px; margin: 40px auto; }
     }
   </style>
 </head>
@@ -255,9 +234,20 @@
     <h1 class="app-title" style="margin-bottom:4px;">Little Lambs Academy</h1>
     <p style="margin:0 0 18px;font-size:0.85rem;color:var(--muted);">Education for Service · Fee Lookup &amp; SMS Hub</p>
 
-    <label style="display:block;text-align:left;font-weight:600;font-size:0.85rem;">Admin PIN</label>
-    <input id="adminPin" type="password" placeholder="Enter your ADMIN_PIN" onkeydown="if(event.key==='Enter') saveAndLoad()" />
-    <button class="primary" onclick="saveAndLoad()">Unlock</button>
+    <!-- Step 1: Admin PIN -->
+    <div id="pinSection">
+      <label style="display:block;text-align:left;font-weight:600;font-size:0.85rem;">Admin PIN</label>
+      <input id="adminPin" type="password" placeholder="Enter your ADMIN_PIN" onkeydown="if(event.key==='Enter') submitPin()" />
+      <button class="primary" onclick="submitPin()">Send OTP</button>
+    </div>
+
+    <!-- Step 2: 6-Digit SMS OTP (hidden until PIN is verified) -->
+    <div id="otpSection" class="hidden">
+      <label style="display:block;text-align:left;font-weight:600;font-size:0.85rem;">Verification Code</label>
+      <input id="otpInput" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" onkeydown="if(event.key==='Enter') submitOtp()" />
+      <button class="primary" onclick="submitOtp()">Unlock</button>
+    </div>
+
     <div id="loginStatus" class="status"></div>
   </div>
 
@@ -335,21 +325,21 @@
       </div>
 
       <label>Message</label>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;">
-  <small style="width:100%;color:var(--muted);">Tap to insert:</small>
-  <button type="button" onclick="insertTag('directMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
-  <button type="button" onclick="insertTag('directMsg',' ({grade}) ')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
-  <button type="button" onclick="openDateInsert('directMsg','directDatePicker')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
-  <input type="date" id="directDatePicker" onchange="insertPickedDate('directMsg', this)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
-</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;">
+        <small style="width:100%;color:var(--muted);">Tap to insert:</small>
+        <button type="button" onclick="insertTag('directMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
+        <button type="button" onclick="insertTag('directMsg',' ({grade}) ')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
+        <button type="button" onclick="openDateInsert('directMsg','directDatePicker')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
+        <input type="date" id="directDatePicker" onchange="insertPickedDate('directMsg', this)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
+      </div>
       <textarea id="directMsg" rows="4" placeholder="Type your message (keep under 160 chars for 1 SMS)..."></textarea>
       <button class="primary" onclick="sendDirect()">Send SMS(s)</button>
       <div id="directStatus" class="status"></div>
     </div>
     <div id="directPreviewBox" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--gold);background:#FAF7F2;font-size:0.86rem;display:none;">
-  <div style="font-size:0.75rem;font-weight:700;color:var(--primary);margin-bottom:4px;">SMS PREVIEW</div>
-  <div id="directPreviewText" style="white-space:pre-wrap;color:#231F20;"></div>
-</div>
+      <div style="font-size:0.75rem;font-weight:700;color:var(--primary);margin-bottom:4px;">SMS PREVIEW</div>
+      <div id="directPreviewText" style="white-space:pre-wrap;color:#231F20;"></div>
+    </div>
 
     <!-- BULK SMS -->
     <div id="bulkTab" class="card hidden">
@@ -359,22 +349,22 @@
       <select id="bulkClass"></select>
       <label>Message</label>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;">
-  <small style="width:100%;color:var(--muted);">Tap to insert:</small>
-  <button type="button" onclick="insertTag('bulkMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
-  <button type="button" onclick="insertTag('bulkMsg',' ({grade}) ')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
-  <button type="button" onclick="openDateInsert('bulkMsg','bulkDatePicker')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
-  <input type="date" id="bulkDatePicker" onchange="insertPickedDate('bulkMsg', this)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
-</div>
+        <small style="width:100%;color:var(--muted);">Tap to insert:</small>
+        <button type="button" onclick="insertTag('bulkMsg','{fullName}')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Full Name</button>
+        <button type="button" onclick="insertTag('bulkMsg',' ({grade}) ')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Grade</button>
+        <button type="button" onclick="openDateInsert('bulkMsg','bulkDatePicker')" style="padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--cream);color:var(--primary);font-weight:700;cursor:pointer;font-size:0.78rem;">+ Date</button>
+        <input type="date" id="bulkDatePicker" onchange="insertPickedDate('bulkMsg', this)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
+      </div>
       <textarea id="bulkMsg" rows="4" placeholder="Dear Parent, ..."></textarea>
       <button class="primary" onclick="sendBulk()">Send Broadcast SMS</button>
       <div id="bulkStatus" class="status"></div>
     </div>
-<div id="bulkPreviewBox" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--gold);background:#FAF7F2;font-size:0.86rem;display:none;">
-  <div style="font-size:0.75rem;font-weight:700;color:var(--primary);margin-bottom:4px;">SMS PREVIEW</div>
-  <div id="bulkPreviewText" style="white-space:pre-wrap;color:#231F20;"></div>
-</div>
+    <div id="bulkPreviewBox" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--gold);background:#FAF7F2;font-size:0.86rem;display:none;">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--primary);margin-bottom:4px;">SMS PREVIEW</div>
+      <div id="bulkPreviewText" style="white-space:pre-wrap;color:#231F20;"></div>
+    </div>
     
-   <!-- FEE REMINDERS -->
+    <!-- FEE REMINDERS -->
     <div id="remindTab" class="card hidden">
       <button class="back-btn" onclick="goHome()">Back</button>
       <h3>Send Custom Fee Reminders (Balance &gt; 0)</h3>
@@ -387,10 +377,10 @@
 
       <label>Draft SMS</label>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">
-        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{NAME}')">+ Name</button>
-        <button type="button" id="insertClassBtn" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{CLASS}')">+ Class</button>
-        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{BALANCE}')">+ Balance</button>
-        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertTag('{DEADLINE}')">+ Deadline</button>
+        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertRemindTag('{NAME}')">+ Name</button>
+        <button type="button" id="insertClassBtn" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertRemindTag('{CLASS}')">+ Class</button>
+        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertRemindTag('{BALANCE}')">+ Balance</button>
+        <button type="button" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-size:0.8rem;" onclick="insertRemindTag('{DEADLINE}')">+ Deadline</button>
       </div>
       <textarea id="remindTemplate" rows="3" oninput="updateReminderPreview()">Dear Parent, reminder: {NAME} ({CLASS}) fee bal KES {BALANCE}. Please pay before {DEADLINE}. Paybill: 247247 Acc: 956300#NameGrade. - GGFAN Little Lambs.</textarea>
 
@@ -399,9 +389,9 @@
       </div>
 
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.85rem;">
-  <strong>Preview:</strong>
-  <div id="remindPreview" style="white-space:pre-wrap;margin-top:4px;"></div>
-</div>
+        <strong>Preview:</strong>
+        <div id="remindPreview" style="white-space:pre-wrap;margin-top:4px;"></div>
+      </div>
 
       <button class="primary" onclick="sendReminders()">Send Fee Reminders</button>
       <div id="remindStatus" class="status"></div>
@@ -419,10 +409,8 @@
         </table>
       </div>
     </div>
-  </div>
-</div>
 
-  <!-- #5 MANUAL CASH / BANK SLIP ENTRY -->
+    <!-- #5 MANUAL CASH / BANK SLIP ENTRY -->
     <div id="manualPayTab" class="card hidden">
       <button class="back-btn" onclick="goHome()">Back</button>
       <h3>Record Cash / Bank Slip Payment</h3>
@@ -469,21 +457,48 @@
       <button class="primary" style="background:#b91c1c;" onclick="runTermRollover()">Archive &amp; Start New Term</button>
       <div id="rollStatus" class="status"></div>
     </div>
+  </div>
+</div>
   
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9tfhZcJMOONI2NTVESO80xXcuB0SOy51AveOf2ZaIM4KTl6A/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9tfhZcJMOONI2NTVESO80xXcuB0SOy51AveOf2ZaIM4KTl6A/exec";
 
-  const getCfg = () => ({ url: API_URL, pin: localStorage.getItem("lla_pin") || "" });
+  const getCfg = () => ({ url: API_URL, token: sessionStorage.getItem("adminToken") || "" });
 
-  window.onload = () => {
-    const { pin } = getCfg();
-    if (pin) {
-      document.getElementById("adminPin").value = pin;
-      saveAndLoad();
+  function handleSessionExpired(message) {
+    sessionStorage.removeItem("adminToken");
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("loginCard").classList.remove("hidden");
+    document.getElementById("pinSection").classList.remove("hidden");
+    document.getElementById("otpSection").classList.add("hidden");
+    document.getElementById("otpInput").value = "";
+    document.getElementById("loginStatus").textContent = message || "Session expired. Please log in again.";
+  }
+
+  window.onload = async () => {
+    const { url, token } = getCfg();
+    if (!token) return;
+
+    try {
+      const classesRes = await fetch(`${url}?action=classes&token=${encodeURIComponent(token)}`);
+      const classesData = await classesRes.json();
+      if (classesData.ok) {
+        populateClasses(classesData.classes || []);
+        document.getElementById("loginCard").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        goHome();
+      } else {
+        handleSessionExpired("");
+      }
+    } catch (e) {
+      // stay on login screen if offline
     }
   };
 
- async function saveAndLoad() {
+  let pendingChallengeId = "";
+
+  // Step 1: Verify Admin PIN & trigger the 6-digit SMS OTP
+  async function submitPin() {
     const pin = document.getElementById("adminPin").value.trim();
     const statusEl = document.getElementById("loginStatus");
     if (!pin) {
@@ -491,12 +506,15 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
       return;
     }
 
-    localStorage.setItem("lla_pin", pin);
-    statusEl.textContent = "Unlocking...";
+    statusEl.textContent = "Checking PIN & sending OTP...";
 
     try {
       const { url } = getCfg();
-      const res = await fetch(`${url}?action=classes&pin=${encodeURIComponent(pin)}`);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ appAction: "login", pin })
+      });
       const data = await res.json();
 
       if (!data.ok) {
@@ -504,19 +522,72 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
         return;
       }
 
-      populateClasses(data.classes || []);
+      if (data.requiresOtp) {
+        pendingChallengeId = data.challengeId;
+        document.getElementById("pinSection").classList.add("hidden");
+        document.getElementById("otpSection").classList.remove("hidden");
+        statusEl.textContent = `Enter the 6-digit code sent to ${data.maskedPhone}`;
+      }
+    } catch (e) {
+      statusEl.textContent = "Error connecting to server.";
+    }
+  }
+
+  // Step 2: Verify the 6-digit OTP, save the session token & load the dashboard
+  async function submitOtp() {
+    const otp = document.getElementById("otpInput").value.trim();
+    const statusEl = document.getElementById("loginStatus");
+    if (!otp) {
+      statusEl.textContent = "Enter the 6-digit code.";
+      return;
+    }
+
+    statusEl.textContent = "Verifying code...";
+
+    try {
+      const { url } = getCfg();
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          appAction: "verifyOtp",
+          challengeId: pendingChallengeId,
+          otp
+        })
+      });
+      const data = await res.json();
+
+      if (!data.ok) {
+        statusEl.textContent = data.error || "Invalid OTP.";
+        return;
+      }
+
+      // Save the 4-hour session token (instead of storing the raw PIN)
+      sessionStorage.setItem("adminToken", data.token);
+      localStorage.removeItem("lla_pin");
+
+      statusEl.textContent = "Unlocking...";
+      const classesRes = await fetch(`${url}?action=classes&token=${encodeURIComponent(data.token)}`);
+      const classesData = await classesRes.json();
+
+      if (!classesData.ok) {
+        statusEl.textContent = classesData.error || "Could not load classes.";
+        return;
+      }
+
+      populateClasses(classesData.classes || []);
       document.getElementById("loginCard").classList.add("hidden");
       document.getElementById("app").classList.remove("hidden");
       statusEl.textContent = "";
 
-      goHome(); // <-- Lands on the Logo + Clock + Buttons home screen first
+      goHome();
     } catch (e) {
       statusEl.textContent = "Error connecting to server.";
     }
   }
 
   function populateClasses(classes) {
-   ["feeClass", "directClass", "bulkClass", "remindClass", "payClass"].forEach(id => {
+    ["feeClass", "directClass", "bulkClass", "remindClass", "payClass"].forEach(id => {
       const sel = document.getElementById(id);
       if (!sel) return;
       sel.innerHTML = `<option value="${id === 'feeClass' ? '' : 'ALL'}">ALL CLASSES</option>` +
@@ -524,7 +595,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     });
   }
 
- // Live Clock (Updates every second)
+  // Live Clock (Updates every second)
   function updateLiveClock() {
     const now = new Date();
     const timeEl = document.getElementById("liveTime");
@@ -545,7 +616,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
 
   const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "logTab", "manualPayTab", "rolloverTab"];
 
- function goHome() {
+  function goHome() {
     hideSmsPreviews(false);
     ALL_TABS.forEach(t => {
       const el = document.getElementById(t);
@@ -578,27 +649,30 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyhm8uUQOwb--SSpNL9nv9t
     if (id === "manualPayTab") loadPayStudents();
   }
 
-async function searchFees() {
+  async function searchFees() {
     const className = document.getElementById("feeClass").value;
     const tbody = document.getElementById("feesBody");
 
-    // Wait until a specific grade is selected
     if (!className || className === "ALL") {
       tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Select a grade above to view students.</td></tr>`;
       return;
     }
 
-    const { url, pin } = getCfg();
+    const { url, token } = getCfg();
     const q = document.getElementById("feeSearch").value.trim();
-    const res = await fetch(`${url}?action=students&pin=${encodeURIComponent(pin)}&q=${encodeURIComponent(q)}&className=${encodeURIComponent(className)}`);
+    const res = await fetch(`${url}?action=students&token=${encodeURIComponent(token)}&q=${encodeURIComponent(q)}&className=${encodeURIComponent(className)}`);
     const data = await res.json();
+
+    if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+      return handleSessionExpired(data.error);
+    }
 
     if (!data.ok || !data.students.length) {
       tbody.innerHTML = `<tr><td colspan="6">No matching students found.</td></tr>`;
       return;
     }
 
-   tbody.innerHTML = data.students.map(s => `
+    tbody.innerHTML = data.students.map(s => `
       <tr>
         <td>
           <b class="student-link" onclick="openHistory('${s.name.replace(/'/g,"\\'")}','${s.className}',${Number(s.expected)||0},${Number(s.paid)||0},${Number(s.balance)||0})">${s.name}</b><br>
@@ -613,19 +687,22 @@ async function searchFees() {
     `).join("");
   }
   
- let directParentsData = [];
+  let directParentsData = [];
   const tickedPhones = new Set();
 
   async function loadDirectParents() {
-    const { url, pin } = getCfg();
+    const { url, token } = getCfg();
     const className = document.getElementById("directClass").value;
     const listEl = document.getElementById("directParentList");
     listEl.textContent = "Loading parents...";
 
     try {
       const queryClass = (className && className !== "ALL") ? className : "";
-      const res = await fetch(`${url}?action=students&pin=${encodeURIComponent(pin)}&className=${encodeURIComponent(queryClass)}`);
+      const res = await fetch(`${url}?action=students&token=${encodeURIComponent(token)}&className=${encodeURIComponent(queryClass)}`);
       const data = await res.json();
+      if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+        return handleSessionExpired(data.error);
+      }
       if (!data.ok || !data.students.length) {
         directParentsData = [];
         listEl.textContent = "No students/parents found in this grade.";
@@ -639,13 +716,12 @@ async function searchFees() {
     }
   }
 
-function renderDirectParents() {
+  function renderDirectParents() {
     const listEl = document.getElementById("directParentList");
     const className = document.getElementById("directClass").value;
     const onlyTicked = document.getElementById("showTickedOnly").checked;
     document.getElementById("tickedCount").textContent = tickedPhones.size;
 
-    // Wait until a grade is selected (unless "Show Ticked Only" is checked)
     if ((!className || className === "ALL") && !onlyTicked) {
       listEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:12px 0;">Select a grade above to view students.</p>`;
       return;
@@ -689,7 +765,7 @@ function renderDirectParents() {
     renderDirectParents();
   }
 
-async function quickSms(phone, name, className, balance) {
+  async function quickSms(phone, name, className, balance) {
     const normPhone = p => String(p || "").replace(/\D/g, "").slice(-9);
     const targetKey = normPhone(phone);
 
@@ -699,15 +775,13 @@ async function quickSms(phone, name, className, balance) {
     const msgBox = document.getElementById("directMsg");
     if (msgBox) msgBox.value = "Loading sibling balances...";
 
-    // Open Direct SMS right away
     showTab("directTab");
 
-    // Fetch all students across all grades so we catch siblings in other classes
     let siblings = [];
     if (targetKey) {
       try {
-        const { url, pin } = getCfg();
-        const res = await fetch(`${url}?action=students&pin=${encodeURIComponent(pin)}`);
+        const { url, token } = getCfg();
+        const res = await fetch(`${url}?action=students&token=${encodeURIComponent(token)}`);
         const data = await res.json();
         if (data.ok && Array.isArray(data.students)) {
           siblings = data.students.filter(s => normPhone(s.phone) === targetKey);
@@ -717,7 +791,6 @@ async function quickSms(phone, name, className, balance) {
       }
     }
 
-    // Fallback to the clicked student if no siblings list was returned
     if (siblings.length === 0) {
       siblings = [{ name, className, balance: Number(balance) || 0 }];
     }
@@ -765,22 +838,25 @@ async function quickSms(phone, name, className, balance) {
   }
 
   async function postApi(payload, statusId) {
-    const { url, pin } = getCfg();
+    const { url, token } = getCfg();
     document.getElementById(statusId).textContent = "Sending...";
     try {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ ...payload, pin })
+        body: JSON.stringify({ ...payload, token })
       });
       const data = await res.json();
+      if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+        return handleSessionExpired(data.error);
+      }
       document.getElementById(statusId).textContent = data.ok ? `Done! Sent ${data.sent} SMS message(s).` : (data.error || "Failed.");
     } catch (e) {
       document.getElementById(statusId).textContent = "Error sending request.";
     }
   }
 
- async function sendDirect() {
+  async function sendDirect() {
     const phones = Array.from(tickedPhones);
     const msg = document.getElementById("directMsg").value.trim();
     const statusEl = document.getElementById("directStatus");
@@ -795,7 +871,7 @@ async function quickSms(phone, name, className, balance) {
     }
     if (!confirm(`Send this SMS to ${phones.length} ticked parent(s)?`)) return;
 
-    const { url, pin } = getCfg();
+    const { url, token } = getCfg();
     let sent = 0;
     statusEl.textContent = `Sending 0 / ${phones.length}...`;
 
@@ -810,7 +886,7 @@ async function quickSms(phone, name, className, balance) {
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             appAction: "sendDirect",
-            pin,
+            token,
             phone,
             label,
             name: match ? match.name : "",
@@ -819,6 +895,9 @@ async function quickSms(phone, name, className, balance) {
           })
         });
         const data = await res.json();
+        if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+          return handleSessionExpired(data.error);
+        }
         if (data.ok) sent++;
       } catch (e) {
         // continue with remaining numbers
@@ -827,12 +906,12 @@ async function quickSms(phone, name, className, balance) {
     }
 
     if (sent > 0) {
-      hideSmsPreviews(true); // Clears directMsg and hides directPreviewBox
+      hideSmsPreviews(true);
     }
     statusEl.textContent = `Done! Sent ${sent} of ${phones.length} SMS message(s).`;
   }
 
- function sendBulk() {
+  function sendBulk() {
     const msg = document.getElementById("bulkMsg").value.trim();
     const statusEl = document.getElementById("bulkStatus");
     if (!msg) {
@@ -847,10 +926,10 @@ async function quickSms(phone, name, className, balance) {
       message: msg
     }, "bulkStatus");
 
-    hideSmsPreviews(true); // Clears bulkMsg and hides bulkPreviewBox
+    hideSmsPreviews(true);
   }
 
- function insertTag(tag) {
+  function insertRemindTag(tag) {
     const ta = document.getElementById("remindTemplate");
     const start = ta.selectionStart;
     const end = ta.selectionEnd;
@@ -877,7 +956,9 @@ async function quickSms(phone, name, className, balance) {
     const [yyyy, mm, dd] = picker.value.split("-");
     const formatted = ` ${dd}/${mm}/${yyyy} `;
     insertTag(textareaId, formatted);
-  }  function formatTodayEAT() {
+  }
+
+  function formatTodayEAT() {
     return new Date().toLocaleDateString("en-GB", {
       timeZone: "Africa/Nairobi",
       day: "2-digit",
@@ -898,7 +979,6 @@ async function quickSms(phone, name, className, balance) {
       return;
     }
 
-    // Pick a sample student so {fullName} and {grade} look realistic
     let sampleName = "JOAN MWANGI";
     let sampleGrade = "GRADE 6";
     const selectedClass = classSelectId ? (document.getElementById(classSelectId)?.value || "") : "";
@@ -929,8 +1009,7 @@ async function quickSms(phone, name, className, balance) {
     boxEl.style.display = "block";
   }
 
-  // Trigger live preview while typing
-let directPreviewTimer, bulkPreviewTimer;
+  let directPreviewTimer, bulkPreviewTimer;
 
   document.getElementById("directMsg")?.addEventListener("input", () => {
     updateSmsPreview("directMsg", "directPreviewBox", "directPreviewText", "directClass", true);
@@ -938,7 +1017,7 @@ let directPreviewTimer, bulkPreviewTimer;
     directPreviewTimer = setTimeout(() => {
       const box = document.getElementById("directPreviewBox");
       if (box) box.style.display = "none";
-    }, 10000); // Hides after 10 seconds of no typing
+    }, 10000);
   });
 
   document.getElementById("bulkMsg")?.addEventListener("input", () => {
@@ -947,10 +1026,10 @@ let directPreviewTimer, bulkPreviewTimer;
     bulkPreviewTimer = setTimeout(() => {
       const box = document.getElementById("bulkPreviewBox");
       if (box) box.style.display = "none";
-    }, 10000); // Hides after 10 seconds of no typing
+    }, 10000);
   });
 
- function formatDeadline(val) {
+  function formatDeadline(val) {
     if (!val) return "dd/mm/yyyy";
     const [yyyy, mm, dd] = val.split("-");
     return `${dd}/${mm}/${yyyy}`;
@@ -983,14 +1062,11 @@ let directPreviewTimer, bulkPreviewTimer;
     const ta = document.getElementById("remindTemplate");
 
     if (selected && selected !== "ALL") {
-      // Hide "+ Class" button when a specific grade is chosen
       classBtn.style.display = "none";
-      // Auto-insert the selected grade if {CLASS} isn't already in the message
       if (!/\{CLASS\}/i.test(ta.value)) {
         ta.value = ta.value.replace(/\{NAME\}/i, `{NAME} ({CLASS})`);
       }
     } else {
-      // Show "+ Class" button when ALL CLASSES is selected
       classBtn.style.display = "inline-block";
     }
     updateReminderPreview();
@@ -1001,7 +1077,6 @@ let directPreviewTimer, bulkPreviewTimer;
     const selectedClass = document.getElementById("remindClass").value;
     let template = document.getElementById("remindTemplate").value.trim();
 
-    // If a specific grade is selected, lock that grade name in directly before sending
     if (selectedClass && selectedClass !== "ALL") {
       template = template.replace(/\{CLASS\}/gi, selectedClass.trim());
     }
@@ -1015,9 +1090,12 @@ let directPreviewTimer, bulkPreviewTimer;
   }
 
   async function loadLogs() {
-    const { url, pin } = getCfg();
-    const res = await fetch(`${url}?action=smsLog&pin=${encodeURIComponent(pin)}`);
+    const { url, token } = getCfg();
+    const res = await fetch(`${url}?action=smsLog&token=${encodeURIComponent(token)}`);
     const data = await res.json();
+    if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+      return handleSessionExpired(data.error);
+    }
     const tbody = document.getElementById("logBody");
     if (!data.ok || !data.logs.length) {
       tbody.innerHTML = `<tr><td colspan="4">No sent SMS logged yet.</td></tr>`;
@@ -1032,20 +1110,25 @@ let directPreviewTimer, bulkPreviewTimer;
       </tr>
     `).join("");
   }
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
   }
+
   async function loadPayStudents() {
-    const { url, pin } = getCfg();
+    const { url, token } = getCfg();
     const className = document.getElementById("payClass").value;
     const sel = document.getElementById("payStudent");
     sel.innerHTML = `<option value="">Loading...</option>`;
     try {
       const qClass = (className && className !== "ALL") ? className : "";
-      const res = await fetch(`${url}?action=students&pin=${encodeURIComponent(pin)}&className=${encodeURIComponent(qClass)}`);
+      const res = await fetch(`${url}?action=students&token=${encodeURIComponent(token)}&className=${encodeURIComponent(qClass)}`);
       const data = await res.json();
+      if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+        return handleSessionExpired(data.error);
+      }
       if (!data.ok || !data.students.length) {
         sel.innerHTML = `<option value="">No students found</option>`;
         return;
@@ -1057,8 +1140,9 @@ let directPreviewTimer, bulkPreviewTimer;
       sel.innerHTML = `<option value="">Error loading students</option>`;
     }
   }
-async function submitManualPayment() {
-    const { url, pin } = getCfg();
+
+  async function submitManualPayment() {
+    const { url, token } = getCfg();
     const studentSel = document.getElementById("payStudent");
     const opt = studentSel.options[studentSel.selectedIndex];
     const studentName = studentSel.value;
@@ -1079,9 +1163,12 @@ async function submitManualPayment() {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ appAction: "recordPayment", pin, className, studentName, amount, mode, ref })
+        body: JSON.stringify({ appAction: "recordPayment", token, className, studentName, amount, mode, ref })
       });
       const data = await res.json();
+      if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+        return handleSessionExpired(data.error);
+      }
       if (data.ok) {
         statusEl.textContent = `Saved! Ref: ${data.ref} · New Balance: KES ${data.newBalance.toLocaleString()}${data.smsSent ? " · SMS sent" : ""}`;
         document.getElementById("payAmount").value = "";
@@ -1094,8 +1181,9 @@ async function submitManualPayment() {
       statusEl.textContent = "Error connecting to server.";
     }
   }
-async function runTermRollover() {
-    const { url, pin } = getCfg();
+
+  async function runTermRollover() {
+    const { url, token } = getCfg();
     const archiveLabel = document.getElementById("rollLabel").value.trim();
     const carryForward = document.getElementById("rollCarry").checked;
     const statusEl = document.getElementById("rollStatus");
@@ -1112,9 +1200,12 @@ async function runTermRollover() {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ appAction: "termRollover", pin, archiveLabel, carryForward })
+        body: JSON.stringify({ appAction: "termRollover", token, archiveLabel, carryForward })
       });
       const data = await res.json();
+      if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+        return handleSessionExpired(data.error);
+      }
       statusEl.textContent = data.ok
         ? `Done! Archived ${data.archivedCount} student rows to "${data.archivedName}" and reset Payments.`
         : (data.error || "Rollover failed.");
@@ -1122,6 +1213,7 @@ async function runTermRollover() {
       statusEl.textContent = "Error running rollover.";
     }
   }
+
   async function openHistory(studentName, className, expected, paid, balance) {
     document.getElementById("histStudentName").textContent = studentName;
     document.getElementById("histStudentClass").textContent = className;
@@ -1133,10 +1225,14 @@ async function runTermRollover() {
     bodyEl.innerHTML = `<p style="text-align:center;color:var(--muted);">Loading payments...</p>`;
     document.getElementById("historyModal").classList.remove("hidden");
 
-    const { url, pin } = getCfg();
+    const { url, token } = getCfg();
     try {
-      const res = await fetch(`${url}?action=history&pin=${encodeURIComponent(pin)}&className=${encodeURIComponent(className)}&studentName=${encodeURIComponent(studentName)}`);
+      const res = await fetch(`${url}?action=history&token=${encodeURIComponent(token)}&className=${encodeURIComponent(className)}&studentName=${encodeURIComponent(studentName)}`);
       const data = await res.json();
+      if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
+        closeHistory();
+        return handleSessionExpired(data.error);
+      }
 
       if (!data.ok || !data.history.length) {
         bodyEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:12px 0;">No payments recorded yet this term.</p>`;
@@ -1171,6 +1267,7 @@ async function runTermRollover() {
   function closeHistory() {
     document.getElementById("historyModal").classList.add("hidden");
   }
+
   function insertTag(textareaId, tag) {
     const el = document.getElementById(textareaId);
     if (!el) return;
@@ -1179,8 +1276,9 @@ async function runTermRollover() {
     el.value = el.value.slice(0, start) + tag + el.value.slice(end);
     el.selectionStart = el.selectionEnd = start + tag.length;
     el.focus();
-    el.dispatchEvent(new Event("input")); // Updates live preview immediately
+    el.dispatchEvent(new Event("input"));
   }
+
   function hideSmsPreviews(clearText = false) {
     ["directPreviewBox", "bulkPreviewBox"].forEach(id => {
       const box = document.getElementById(id);
