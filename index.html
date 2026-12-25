@@ -1254,7 +1254,7 @@
     document.getElementById("historyModal").classList.add("hidden");
   }
 
- function printFeeStatement() {
+function printFeeStatement() {
     const name = document.getElementById("histStudentName").textContent;
     const grade = document.getElementById("histStudentClass").textContent;
     const fee = document.getElementById("histFee").textContent;
@@ -1262,7 +1262,7 @@
     const bal = document.getElementById("histBal").textContent;
     const histBody = document.getElementById("histBody");
 
-    // Clone the table HTML, put earliest payment first, and append Total Paid + Balance
+    // Clone the table HTML, put earliest payment first, clean Ref column, and append Total Paid + Balance
     const tempDiv = document.createElement("div");
     tempDiv.innerHTML = histBody.innerHTML;
     const tbody = tempDiv.querySelector("tbody");
@@ -1271,7 +1271,14 @@
     if (tbody && table) {
       // Reverse rows so earliest payment is on top and most recent is below
       const rows = Array.from(tbody.querySelectorAll("tr")).reverse();
-      rows.forEach(r => tbody.appendChild(r));
+      rows.forEach(r => {
+        // Remove "#andrianG6" (or any "#..." student detail) from the Ref column
+        const refCell = r.cells[1];
+        if (refCell) {
+          refCell.innerHTML = refCell.innerHTML.replace(/#[\w-]+/g, "").trim();
+        }
+        tbody.appendChild(r);
+      });
 
       // Remove any existing tfoot before adding our clean one
       const oldFoot = table.querySelector("tfoot");
@@ -1383,7 +1390,7 @@
             padding-bottom: 8px;
             margin-bottom: 10px;
           }
-          .header img { width: 46px; height: 46px; object-fit: contain; }
+          .header img { width: 68px; height: 68px; object-fit: contain; }
           .header h1 { margin: 0; color: #74132C; font-size: 1.02rem; }
           .header p { margin: 1px 0 0; font-size: 0.72rem; color: #645A5C; }
           .meta {
