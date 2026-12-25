@@ -475,24 +475,10 @@
     document.getElementById("loginStatus").textContent = message || "Session expired. Please log in again.";
   }
 
-  window.onload = async () => {
-    const { url, token } = getCfg();
-    if (!token) return;
-
-    try {
-      const classesRes = await fetch(`${url}?action=classes&token=${encodeURIComponent(token)}`);
-      const classesData = await classesRes.json();
-      if (classesData.ok) {
-        populateClasses(classesData.classes || []);
-        document.getElementById("loginCard").classList.add("hidden");
-        document.getElementById("app").classList.remove("hidden");
-        goHome();
-      } else {
-        handleSessionExpired("");
-      }
-    } catch (e) {
-      // stay on login screen if offline
-    }
+ window.onload = () => {
+    // Clear any saved PIN or session token on every page load
+    localStorage.removeItem("lla_pin");
+    sessionStorage.removeItem("adminToken");
   };
 
   let pendingChallengeId = "";
