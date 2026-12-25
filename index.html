@@ -1254,7 +1254,7 @@
     document.getElementById("historyModal").classList.add("hidden");
   }
 
-  function printFeeStatement() {
+ function printFeeStatement() {
     const name = document.getElementById("histStudentName").textContent;
     const grade = document.getElementById("histStudentClass").textContent;
     const fee = document.getElementById("histFee").textContent;
@@ -1262,18 +1262,36 @@
     const bal = document.getElementById("histBal").textContent;
     const histBody = document.getElementById("histBody");
 
-    // Clone the table HTML and append a Total Paid footer row under the Amount column
-    let tableHtml = histBody.innerHTML;
-    if (tableHtml.includes("</tbody>")) {
-      const totalRow = `
-        <tfoot>
-          <tr class="total-row">
-            <td colspan="2" style="text-align:right;">Total Paid</td>
-            <td>${paid}</td>
-          </tr>
-        </tfoot>`;
-      tableHtml = tableHtml.replace("</tbody>", `</tbody>${totalRow}`);
+    // Clone the table HTML, put earliest payment first, and append Total Paid + Balance
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = histBody.innerHTML;
+    const tbody = tempDiv.querySelector("tbody");
+    const table = tempDiv.querySelector("table");
+
+    if (tbody && table) {
+      // Reverse rows so earliest payment is on top and most recent is below
+      const rows = Array.from(tbody.querySelectorAll("tr")).reverse();
+      rows.forEach(r => tbody.appendChild(r));
+
+      // Remove any existing tfoot before adding our clean one
+      const oldFoot = table.querySelector("tfoot");
+      if (oldFoot) oldFoot.remove();
+
+      const tfoot = document.createElement("tfoot");
+      tfoot.innerHTML = `
+        <tr class="total-row">
+          <td colspan="2" style="text-align:right;">Total Paid</td>
+          <td>${paid}</td>
+        </tr>
+        <tr class="balance-row">
+          <td colspan="2" style="text-align:right;">Balance</td>
+          <td>${bal}</td>
+        </tr>
+      `;
+      table.appendChild(tfoot);
     }
+
+    const tableHtml = tempDiv.innerHTML;
 
     const printedOn = new Date().toLocaleString("en-KE", {
       timeZone: "Africa/Nairobi",
@@ -1308,8 +1326,8 @@
         ${tableHtml}
 
         <div class="footer">
-          <span>System-generated statement — GGFAN Little Lambs Academy</span>
-          <span>Stamp / Sign: _________________</span>
+          <div class="system-note">System-generated statement — GGFAN Little Lambs Academy</div>
+          <div class="sign-block">Stamp / Sign: _________________________</div>
         </div>
       </div>
     `;
@@ -1393,20 +1411,34 @@
           td { padding: 5px 6px; border-bottom: 1px solid #E5D7C8; }
           .total-row td {
             border-top: 2px solid #74132C;
-            border-bottom: 2px solid #74132C;
             background: #FDF7EE;
             font-weight: 800;
             color: #74132C;
             font-size: 0.78rem;
           }
-          .footer {
-            margin-top: 18px;
-            font-size: 0.66rem;
-            color: #645A5C;
+          .balance-row td {
             border-top: 1px solid #E5D7C8;
-            padding-top: 6px;
-            display: flex;
-            justify-content: space-between;
+            border-bottom: 2px solid #74132C;
+            background: #FDF7EE;
+            font-weight: 800;
+            color: #231F20;
+            font-size: 0.78rem;
+          }
+          .footer {
+            margin-top: 22px;
+            border-top: 1px solid #E5D7C8;
+            padding-top: 8px;
+            text-align: center;
+          }
+          .system-note {
+            font-size: 0.65rem;
+            color: #645A5C;
+            margin-bottom: 26px;
+          }
+          .sign-block {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #231F20;
           }
           @media print {
             @page {
@@ -1431,6 +1463,7 @@
     `);
     win.document.close();
   }
+  
   function insertTag(textareaId, tag) {
     const el = document.getElementById(textareaId);
     if (!el) return;
