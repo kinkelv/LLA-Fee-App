@@ -1271,29 +1271,49 @@ function printFeeStatement() {
     if (tbody && table) {
       // Reverse rows so earliest payment is on top and most recent is below
       const rows = Array.from(tbody.querySelectorAll("tr")).reverse();
-     rows.forEach(r => {
+    rows.forEach(r => {
         const refCell = r.cells[1];
         if (refCell) {
+          const bTag = refCell.querySelector("b");
+          const smallTag = refCell.querySelector("small");
+          const bText = bTag ? bTag.textContent.trim() : "";
+          const methodText = smallTag ? smallTag.textContent.trim() : "";
           const rawText = refCell.textContent.trim();
 
-          // 1. Grab the code right after "MPESA Ref"
-          const mpesaMatch = rawText.match(/MPESA\s+Ref\.?\s*[:#-]?\s*([A-Z0-9]{10})/i);
-          // 2. Fallback: grab any 10-character alphanumeric M-Pesa code (e.g., ULGDA65YWJ, ULI9S6L3A0)
-          const fallbackMatch = rawText.match(/\b([A-Z0-9]{10})\b/);
+          // 1. Check for M-Pesa code first ("MPESA Ref CODE" or 10-char M-Pesa code)
+          const mpesaMatch = rawText.match(/MPESA\s+Ref\.?\s*[:#-]?\s*([A-Z0-9]{8,12})/i);
+          const codeMatch = mpesaMatch || rawText.match(/([A-Z]{2,4}[A-Z0-9]{6,8})/);
 
-          const code = mpesaMatch
-            ? mpesaMatch[1].toUpperCase()
-            : fallbackMatch
-              ? fallbackMatch[1].toUpperCase()
-              : rawText
-                  .replace(/unallocated|allocated/gi, "")
-                  .replace(/956300\s*\S*/gi, "")
-                  .replace(/#[\w-]+/g, "")
-                  .split(/[\s/|,-]+/)
-                  .filter(Boolean)[0] || "Payment";
+          if (codeMatch) {
+            refCell.innerHTML = `<b>MPESA: ${codeMatch[1].toUpperCase()}</b>`;
+          } else {
+            // 2. Clean the ref/slip field (drop unallocated/allocated, 956300, #student)
+            const cleanRef = bText
+              .replace(/unallocated|allocated/gi, "")
+              .replace(/956300\s*\S*/gi, "")
+              .replace(/#[\w-]+/g, "")
+              .replace(/^[-–—/\s]+|[-–—/\s]+$/g, "")
+              .trim();
 
-          // Overwrite the entire cell with ONLY the code
-          refCell.innerHTML = `<b>${code}</b>`;
+            // 3. Clean the payment method label (from <small> or fallback)
+            const cleanMethod = methodText
+              .replace(/unallocated|allocated/gi, "")
+              .replace(/956300\s*\S*/gi, "")
+              .replace(/#[\w-]+/g, "")
+              .replace(/\(\s*\)/g, "")
+              .trim();
+
+            // If no receipt/slip ref was entered (empty, "-", "N/A", "none", or matches method), show ONLY the payment method
+            const hasRealRef = cleanRef && !/^(n\/?a|none|nil|-+|manual|payment)$/i.test(cleanRef);
+
+            if (hasRealRef) {
+              refCell.innerHTML = `<b>${cleanRef}</b>`;
+            } else if (cleanMethod) {
+              refCell.innerHTML = `<b>${cleanMethod}</b>`;
+            } else {
+              refCell.innerHTML = `<b>${cleanRef || "Payment"}</b>`;
+            }
+          }
         }
         tbody.appendChild(r);
       });
