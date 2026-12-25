@@ -274,9 +274,10 @@
         <button class="bg-green" onclick="showTab('manualPayTab')">Record Payment</button>
         <button class="bg-red" onclick="showTab('rolloverTab')">Term Rollover</button>
         <button onclick="showTab('receiptsTab')" style="background:#74132C;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">New Receipts</button>
+      </div>
 
-      <!-- Full-width Bottom Button -->
-      <button class="btn-main bg-gold" onclick="showTab('logTab')" style="margin-top:10px;">SMS Log</button>
+      <!-- Full-width Bottom Button (OUTSIDE .btn-grid) -->
+      <button class="btn-main bg-gold" onclick="showTab('logTab')" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;">Sent SMS Log</button>
     </div>
 
     <!-- FEE LOOKUP -->
@@ -398,23 +399,26 @@
       <button class="primary" onclick="sendReminders()">Send Fee Reminders</button>
       <div id="remindStatus" class="status"></div>
     </div>
-      
-<div id="receiptsTab" class="tab-content" style="display:none;">
-  <h3 style="margin-top:0;color:#74132C;">Print Receipts</h3>
 
-  <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
-    <button onclick="printWeeklyReceipts(null)" style="flex:1;min-width:160px;background:#74132C;color:#fff;border:none;border-radius:8px;padding:12px 14px;font-weight:700;cursor:pointer;">New Receipts
-    </button>
-    <button onclick="loadReceiptHistory()" style="flex:1;min-width:160px;background:#C89B3C;color:#fff;border:none;border-radius:8px;padding:12px 14px;font-weight:700;cursor:pointer;">
-      Previous Receipts
-    </button>
-  </div>
+  <!-- PRINT RECEIPTS -->
+    <div id="receiptsTab" class="card">
+      <button class="back-btn" onclick="goHome()">Back</button>
+      <h3>Print Receipts</h3>
 
-  <div id="receiptHistoryBox" style="display:none;background:#FDF7EE;border:1px solid #E5D7C8;border-radius:8px;padding:12px;">
-    <div style="font-weight:700;color:#74132C;margin-bottom:8px;">Last 4 Printed Batches</div>
-    <div id="receiptHistoryList" style="font-size:0.88rem;color:#231F20;"></div>
-  </div>
-</div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <button onclick="printWeeklyReceipts(null)" style="flex:1;min-width:160px;background:#74132C;color:#fff;border:none;border-radius:8px;padding:12px 14px;font-weight:700;cursor:pointer;">
+          New Receipts
+        </button>
+        <button onclick="loadReceiptHistory()" style="flex:1;min-width:160px;background:#C89B3C;color:#fff;border:none;border-radius:8px;padding:12px 14px;font-weight:700;cursor:pointer;">
+          Previous Receipts
+        </button>
+      </div>
+
+      <div id="receiptHistoryBox" style="display:none;background:#FDF7EE;border:1px solid #E5D7C8;border-radius:8px;padding:12px;">
+        <div style="font-weight:700;color:#74132C;margin-bottom:8px;">Last 4 Printed Batches</div>
+        <div id="receiptHistoryList" style="font-size:0.88rem;color:#231F20;"></div>
+      </div>
+    </div>
       
     <!-- SMS LOG -->
     <div id="logTab" class="card hidden">
