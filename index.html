@@ -273,8 +273,7 @@
         <button class="bg-teal" onclick="showTab('remindTab')">Fee Reminders</button>
         <button class="bg-green" onclick="showTab('manualPayTab')">Record Payment</button>
         <button class="bg-red" onclick="showTab('rolloverTab')">Term Rollover</button>
-        <button onclick="printWeeklyReceipts()" style="background:#74132C;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">New Receipts</button>
-      </div>
+        <button onclick="showTab('receiptsTab')" style="background:#74132C;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">New Receipts</button>
 
       <!-- Full-width Bottom Button -->
       <button class="btn-main bg-gold" onclick="showTab('logTab')" style="margin-top:10px;">SMS Log</button>
@@ -399,7 +398,24 @@
       <button class="primary" onclick="sendReminders()">Send Fee Reminders</button>
       <div id="remindStatus" class="status"></div>
     </div>
+      
+<div id="receiptsTab" class="tab-content" style="display:none;">
+  <h3 style="margin-top:0;color:#74132C;">Print Receipts</h3>
 
+  <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+    <button onclick="printWeeklyReceipts(null)" style="flex:1;min-width:160px;background:#74132C;color:#fff;border:none;border-radius:8px;padding:12px 14px;font-weight:700;cursor:pointer;">New Receipts
+    </button>
+    <button onclick="loadReceiptHistory()" style="flex:1;min-width:160px;background:#C89B3C;color:#fff;border:none;border-radius:8px;padding:12px 14px;font-weight:700;cursor:pointer;">
+      Previous Receipts
+    </button>
+  </div>
+
+  <div id="receiptHistoryBox" style="display:none;background:#FDF7EE;border:1px solid #E5D7C8;border-radius:8px;padding:12px;">
+    <div style="font-weight:700;color:#74132C;margin-bottom:8px;">Last 4 Printed Batches</div>
+    <div id="receiptHistoryList" style="font-size:0.88rem;color:#231F20;"></div>
+  </div>
+</div>
+      
     <!-- SMS LOG -->
     <div id="logTab" class="card hidden">
       <button class="back-btn" onclick="goHome()">Back</button>
@@ -1511,20 +1527,74 @@ function printFeeStatement() {
     `);
     win.document.close();
   }
-  
-  async function printWeeklyReceipts() {
-    const btn = event && event.currentTarget;
-    if (btn) { btn.disabled = true; btn.textContent = "Loading receipts..."; }
+
+async function loadReceiptHistory() {
+    const box = document.getElementById("receiptHistoryBox");
+    const list = document.getElementById("receiptHistoryList");
+    box.style.display = "block";
+    list.innerHTML = "Loading previous batches...";
 
     try {
-      // Uses your existing Apps Script Web App URL variable (replace SCRIPT_URL if named differently)
-   const { url, token } = getCfg();
-const res = await fetch(`${url}?action=getWeeklyReceipts&mark=true&token=${encodeURIComponent(token)}`);
+      const { url, token } = getCfg();
+      const res = await fetch(`${url}?action=getReceiptHistory&token=${encodeURIComponent(token)}`);
+      const data = await res.json();
+
+      if (!data.ok) {
+        list.innerHTML = `<span style="color:#a00;">${data.error || "Could not load history."}</span>`;
+        return;
+      }
+
+      if (!data.history || data.history.length === 0) {
+        list.innerHTML = "No previous receipt batches yet. Click <b>Generate New Receipts</b> first.";
+        return;
+      }
+
+      list.innerHTML = data.history.map((b, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:${i < data.history.length - 1 ? "1px solid #E5D7C8" : "none"};">
+          <div>
+            <strong>Batch #${i + 1}</strong> · ${b.count} student${b.count === 1 ? "" : "s"}<br>
+            <span style="font-size:0.8rem;color:#645A5C;">${b.fromLabel} → ${b.toLabel}</span>
+          </div>
+          <button onclick="printWeeklyReceipts('${b.id}')" style="background:#74132C;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap;">
+            Print Again
+          </button>
+        </div>
+      `).join("");
+    } catch (err) {
+      list.innerHTML = `<span style="color:#a00;">Error: ${err.message}</span>`;
+    }
+  }
+  
+ async function printWeeklyReceipts(batchId = null) {
+    const btn = event && event.currentTarget;
+    const origText = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = batchId ? "Loading batch..." : "Loading receipts...";
+    }
+
+    try {
+      const { url, token } = getCfg();
+      const query = batchId
+        ? `${url}?action=getWeeklyReceipts&batchId=${encodeURIComponent(batchId)}&token=${encodeURIComponent(token)}`
+        : `${url}?action=getWeeklyReceipts&mark=true&token=${encodeURIComponent(token)}`;
+
+      const res = await fetch(query);
       const data = await res.json();
 
       if (!data.ok || !data.receipts || data.receipts.length === 0) {
-        alert(data.error || "No payments found from Monday to now.");
+        alert(
+          data.error ||
+            (batchId
+              ? "No receipts found for that batch."
+              : "No new payments found since the last download.")
+        );
         return;
+      }
+
+      // If a new batch was just generated and the history box is open, refresh the 4-item list
+      if (!batchId && document.getElementById("receiptHistoryBox").style.display !== "none") {
+        loadReceiptHistory();
       }
 
       const formatRef = (rawRef, method) => {
@@ -1667,7 +1737,10 @@ const res = await fetch(`${url}?action=getWeeklyReceipts&mark=true&token=${encod
     } catch (err) {
       alert("Error loading weekly receipts: " + err.message);
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Error Receipts"; }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
     }
   }
   
