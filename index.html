@@ -1581,7 +1581,8 @@ async function loadReceiptHistory() {
       const { url, token } = getCfg();
       const query = batchId
         ? `${url}?action=getWeeklyReceipts&batchId=${encodeURIComponent(batchId)}&token=${encodeURIComponent(token)}`
-        : `${url}?action=getWeeklyReceipts&mark=true&token=${encodeURIComponent(token)}`;
+// Change mark=true  --->  mark=false
+: `${url}?action=getWeeklyReceipts&mark=false&token=${encodeURIComponent(token)}`;
 
       const res = await fetch(query);
       const data = await res.json();
