@@ -212,6 +212,13 @@
       text-decoration-color: var(--gold);
       cursor: pointer;
     }
+   <div id="histBody" style="font-size:0.84rem;">Loading payment history...</div>
+
+      <button type="button" class="primary" style="margin-top:14px;margin-bottom:0;" onclick="printFeeStatement()">
+        PDF
+      </button>
+    </div>
+  </div>
 
     /* FULL-WIDTH LAYOUT ON COMPUTERS / TABLETS */
     @media (min-width: 768px) {
@@ -1254,6 +1261,84 @@
     document.getElementById("historyModal").classList.add("hidden");
   }
 
+  function printFeeStatement() {
+    const name = document.getElementById("histStudentName").textContent;
+    const grade = document.getElementById("histStudentClass").textContent;
+    const fee = document.getElementById("histFee").textContent;
+    const paid = document.getElementById("histPaid").textContent;
+    const bal = document.getElementById("histBal").textContent;
+    const tableHtml = document.getElementById("histBody").innerHTML;
+    const printedOn = new Date().toLocaleString("en-KE", {
+      timeZone: "Africa/Nairobi",
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+    const logoUrl = new URL("logo.jpg", window.location.href).href;
+
+    const win = window.open("", "_blank", "width=800,height=900");
+    if (!win) {
+      alert("Please allow pop-ups for this site to print statements.");
+      return;
+    }
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8" />
+        <title>Fee Statement — ${name}</title>
+        <style>
+          body { font-family: system-ui, -apple-system, sans-serif; color: #231F20; margin: 28px; }
+          .header { display: flex; align-items: center; gap: 16px; border-bottom: 3px solid #74132C; padding-bottom: 12px; margin-bottom: 18px; }
+          .header img { width: 70px; height: 70px; object-fit: contain; }
+          .header h1 { margin: 0; color: #74132C; font-size: 1.35rem; }
+          .header p { margin: 2px 0 0; font-size: 0.85rem; color: #645A5C; }
+          .meta { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 16px; }
+          .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: #F3E2CA; border-radius: 8px; padding: 12px; text-align: center; margin-bottom: 18px; }
+          .summary b { display: block; color: #74132C; font-size: 1rem; margin-top: 3px; }
+          table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+          th { background: #74132C; color: #fff; text-align: left; padding: 8px; }
+          td { padding: 8px; border-bottom: 1px solid #E5D7C8; }
+          .footer { margin-top: 28px; font-size: 0.78rem; color: #645A5C; border-top: 1px solid #E5D7C8; padding-top: 10px; display: flex; justify-content: space-between; }
+          @media print { body { margin: 12px; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <img src="${logoUrl}" alt="GGFAN Little Lambs Academy Logo" />
+          <div>
+            <h1>GGFAN Little Lambs Academy</h1>
+            <p>Education for Service · Official Fee Statement</p>
+          </div>
+        </div>
+
+        <div class="meta">
+          <div><strong>Student:</strong> ${name}<br><strong>Class:</strong> ${grade}</div>
+          <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Paybill:</strong> 247247 · Acc: 956300#NameGrade</div>
+        </div>
+
+        <div class="summary">
+          <div>Total Fee<b>${fee}</b></div>
+          <div>Total Paid<b>${paid}</b></div>
+          <div>Balance<b>${bal}</b></div>
+        </div>
+
+        <h3 style="color:#74132C;margin:0 0 8px;font-size:0.95rem;">Payment History (This Term)</h3>
+        ${tableHtml}
+
+        <div class="footer">
+          <span>System-generated statement — GGFAN Little Lambs Academy</span>
+          <span>Stamp / Signature: ______________________</span>
+        </div>
+
+        <script>
+          window.onload = () => { setTimeout(() => { window.print(); }, 250); };
+        <\/script>
+      </body>
+      </html>
+    `);
+    win.document.close();
+  }
   function insertTag(textareaId, tag) {
     const el = document.getElementById(textareaId);
     if (!el) return;
