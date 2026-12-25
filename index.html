@@ -512,7 +512,7 @@
         pendingChallengeId = data.challengeId;
         document.getElementById("pinSection").classList.add("hidden");
         document.getElementById("otpSection").classList.remove("hidden");
-        statusEl.textContent = `Enter the 6-digit code sent to ${data.maskedPhone}`;
+        statusEl.textContent = `Enter the 6-digit code sent to ${data.maskedTarget}`;
       }
     } catch (e) {
       statusEl.textContent = "Error connecting to server.";
