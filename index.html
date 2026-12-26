@@ -1380,11 +1380,25 @@ function printFeeStatement() {
     });
     const logoUrl = new URL("logo.png", window.location.href).href;
 
-  const getAcademicTerm = (dateStr) => {
+ const getAcademicTerm = (dateStr) => {
   const d = dateStr ? new Date(dateStr) : new Date();
-  const year = isNaN(d) ? new Date().getFullYear() : d.getFullYear();
-  const month = (isNaN(d) ? new Date().getMonth() : d.getMonth()) + 1; // 1–12
-  const term = month <= 4 ? "1" : month <= 8 ? "2" : "3";
+  const validDate = isNaN(d) ? new Date() : d;
+  const year = validDate.getFullYear();
+  const month = validDate.getMonth() + 1; // 1–12
+  const day = validDate.getDate();
+
+  let term = "1";
+  if (month < 4 || (month === 4 && day <= 15)) {
+    term = "1";
+  } else if (month < 8 || (month === 8 && day <= 15)) {
+    term = "2";
+ } else if (month < 11 || (month === 11 && day <= 15)) {
+    term = "3";
+  } else {
+    // After November 10 rolls over to next year's Term 1
+    return `1-${year + 1}`;
+  }
+
   return `${term}-${year}`;
 };
     const buildReceiptHtml = (copyLabel) => `
@@ -1401,12 +1415,7 @@ function printFeeStatement() {
 
 <div class="meta">
           <div><strong>Student:</strong> ${name}<br><strong>Class:</strong> ${grade}</div>
-          <div style="text-align:right;">
-            <strong>Printed:</strong> ${printedOn}<br>
-            <div style="font-size: 11px; font-weight: 700; color: #333; margin-top: 2px;">
-              Term: ${getAcademicTerm(printedOn)}
-            </div>
-          </div>
+          <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Term:</strong> ${getAcademicTerm(printedOn)}</div>
         </div>
 
         <div class="summary">
@@ -1700,12 +1709,7 @@ async function loadReceiptHistory() {
             </div>
             <div class="meta">
           <div><strong>Student:</strong> ${name}<br><strong>Class:</strong> ${grade}</div>
-          <div style="text-align:right;">
-            <strong>Printed:</strong> ${printedOn}<br>
-            <div style="font-size: 11px; font-weight: 700; color: #333; margin-top: 2px;">
-              Term: ${getAcademicTerm(printedOn)}
-            </div>
-          </div>
+          <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Term:</strong> ${getAcademicTerm(printedOn)}</div>
         </div>
             <div class="summary">
               <div>Total Fee<b>${kes(r.fee)}</b></div>
