@@ -1152,7 +1152,7 @@ const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab"
     }
   }
 
- async function submitManualPayment() {
+async function submitManualPayment() {
     const { url, token } = getCfg();
     const studentSel = document.getElementById("payStudent");
     const opt = studentSel.options[studentSel.selectedIndex];
@@ -1182,7 +1182,8 @@ const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab"
           amount,
           mode,
           method: mode, // ensures backend finds it whether it reads mode or method
-          ref
+          ref,
+          sendSms: true
         })
       });
       const data = await res.json();
@@ -1190,7 +1191,7 @@ const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab"
         return handleSessionExpired(data.error);
       }
       if (data.ok) {
-        statusEl.textContent = `Saved! Ref: ${data.ref} · New Balance: KES ${data.newBalance.toLocaleString()}${data.smsSent ? " · SMS sent" : ""}`;
+        statusEl.textContent = `Saved! Ref: ${data.ref} · New Balance: KES ${data.newBalance.toLocaleString()}${data.smsSent ? " · SMS sent" : (data.smsNote || "")}`;
         document.getElementById("payAmount").value = "";
         document.getElementById("payRef").value = "";
         loadPayStudents();
@@ -1198,7 +1199,7 @@ const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab"
         statusEl.textContent = data.error || "Failed to record payment.";
       }
     } catch (e) {
-      statusEl.textContent = "Error connecting to server.";
+      statusEl.textContent = `Error connecting to server: ${e.message}`;
     }
   }
 
