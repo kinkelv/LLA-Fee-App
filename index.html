@@ -1151,14 +1151,14 @@ const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab"
     }
   }
 
-  async function submitManualPayment() {
+ async function submitManualPayment() {
     const { url, token } = getCfg();
     const studentSel = document.getElementById("payStudent");
     const opt = studentSel.options[studentSel.selectedIndex];
     const studentName = studentSel.value;
     const className = opt ? opt.getAttribute("data-class") : document.getElementById("payClass").value;
     const amount = Number(document.getElementById("payAmount").value);
-    const mode = document.getElementById("payMode").value;
+    const mode = String(document.getElementById("payMode").value || "").trim();
     const ref = document.getElementById("payRef").value.trim();
     const statusEl = document.getElementById("payStatus");
 
@@ -1173,7 +1173,16 @@ const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab"
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ appAction: "recordPayment", token, className, studentName, amount, mode, ref })
+        body: JSON.stringify({
+          appAction: "recordPayment",
+          token,
+          className,
+          studentName,
+          amount,
+          mode,
+          method: mode, // ensures backend finds it whether it reads mode or method
+          ref
+        })
       });
       const data = await res.json();
       if (!data.ok && /session|expired|invalid/i.test(data.error || "")) {
