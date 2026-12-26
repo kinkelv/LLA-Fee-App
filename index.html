@@ -1613,26 +1613,43 @@ async function loadReceiptHistory() {
       }
 
       const formatRef = (rawRef, method) => {
-        const text = `${rawRef || ""} ${method || ""}`.trim();
-        const mpesaMatch = text.match(/MPESA\s+Ref\.?\s*[:#-]?\s*([A-Z0-9]{8,12})/i)
-          || text.match(/([A-Z]{2,4}[A-Z0-9]{6,8})/);
-        if (mpesaMatch) {
-          return `Mpesa: ${mpesaMatch[1].toUpperCase()}`;
-        }
-        const cleanRef = (rawRef || "")
-          .replace(/unallocated|allocated/gi, "")
-          .replace(/956300\s*\S*/gi, "")
-          .replace(/#[\w-]+/g, "")
-          .replace(/^[-–—/\s]+|[-–—/\s]+$/g, "")
-          .trim();
-        const cleanMethod = (method || "")
-          .replace(/unallocated|allocated/gi, "")
-          .replace(/956300\s*\S*/gi, "")
-          .replace(/#[\w-]+/g, "")
-          .trim();
-        const hasRealRef = cleanRef && !/^(n\/?a|none|nil|-+|manual|payment)$/i.test(cleanRef);
-        return hasRealRef ? cleanRef : (cleanMethod || cleanRef || "Payment");
-      };
+  const cleanMethod = String(method || "")
+    .replace(/\s*\(Manual\)\s*/i, "")
+    .replace(/unallocated|allocated/gi, "")
+    .replace(/956300\s*\S*/gi, "")
+    .replace(/#[\w-]+/g, "")
+    .trim();
+
+  const cleanRef = String(rawRef || "")
+    .replace(/unallocated|allocated/gi, "")
+    .replace(/956300\s*\S*/gi, "")
+    .replace(/#[\w-]+/g, "")
+    .replace(/^[-–—/\s]+|[-–—/\s]+$/g, "")
+    .trim();
+
+  const hasRealRef = cleanRef && !/^(n\/?a|none|nil|-+|manual|payment)$/i.test(cleanRef);
+
+  // 1. Check Deposit, Cheque/Check, and Cash BEFORE the M-Pesa regex
+  if (/deposit/i.test(cleanMethod)) {
+    return hasRealRef ? `Deposit: ${cleanRef}` : "Deposit";
+  }
+  if (/cheque|check/i.test(cleanMethod)) {
+    return hasRealRef ? `${cleanMethod}: ${cleanRef}` : cleanMethod;
+  }
+  if (/cash/i.test(cleanMethod)) {
+    return hasRealRef ? `Cash: ${cleanRef}` : "Cash";
+  }
+
+  // 2. M-Pesa matching for automated Paybill payments
+  const text = `${rawRef || ""} ${method || ""}`.trim();
+  const mpesaMatch = text.match(/MPESA\s+Ref\.?\s*[:#-]?\s*([A-Z0-9]{8,12})/i)
+    || text.match(/\b([A-Z]{2,4}[A-Z0-9]{6,8})\b/);
+  if (mpesaMatch) {
+    return `Mpesa: ${mpesaMatch[1].toUpperCase()}`;
+  }
+
+  return hasRealRef ? cleanRef : (cleanMethod || "Payment");
+};
 
       const kes = (n) => "KES " + Number(n || 0).toLocaleString("en-KE", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
       const printedOn = new Date().toLocaleString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
