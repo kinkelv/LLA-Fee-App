@@ -1638,14 +1638,22 @@ async function loadReceiptHistory() {
       const printedOn = new Date().toLocaleString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
       const logoUrl = new URL("logo.png", window.location.href).href;
 
-      const buildCopy = (r, copyLabel) => {
-        const rowsHtml = r.payments.map(p => `
-          <tr>
-            <td>${p.date}</td>
-            <td><b>${formatRef(p.ref, p.method)}</b></td>
-            <td>${kes(p.amount)}</td>
-          </tr>
-        `).join("");
+     const buildCopy = (r, copyLabel) => {
+  const rowsHtml = r.payments.map(p => {
+    const cleanMethod = String(p.method || "Cash").replace(/\s*\(Manual\)\s*/i, "").trim();
+    const refText = formatRef(p.ref, p.method);
+    const displayRef = /cash/i.test(refText) && !/cash/i.test(cleanMethod)
+      ? `${cleanMethod}${p.ref ? " - " + p.ref : ""}`
+      : refText;
+
+    return `
+      <tr>
+        <td>${p.date}</td>
+        <td><b>${displayRef}</b></td>
+        <td>${kes(p.amount)}</td>
+      </tr>
+    `;
+  }).join("");
 
         return `
           <div class="receipt">
