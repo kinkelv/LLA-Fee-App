@@ -400,8 +400,8 @@
       <div id="remindStatus" class="status"></div>
     </div>
 
-  <!-- PRINT RECEIPTS -->
-    <div id="receiptsTab" class="card">
+<!-- PRINT RECEIPTS -->
+    <div id="receiptsTab" class="card hidden">
       <button class="back-btn" onclick="goHome()">Back</button>
       <h3>Print Receipts</h3>
 
@@ -634,6 +634,8 @@
     const home = document.getElementById("homeView");
     if (home) home.classList.remove("hidden");
   }
+
+const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab", "rolloverTab", "logTab", "receiptsTab"];
 
   function showTab(id) {
     hideSmsPreviews(false);
