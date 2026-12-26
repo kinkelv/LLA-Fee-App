@@ -1402,7 +1402,9 @@ function printFeeStatement() {
   return `${term}-${year}`;
 };
     const isJss = /\b(7|8|9)\b/.test(String(grade || ""));
-    const receiptLogo = isJss ? "js-logo.png" : logoUrl;
+    const receiptLogo = isJss
+  ? new URL("js-logo.png", window.location.href).href
+  : logoUrl;
     const receiptSchoolName = isJss
       ? "GGFAN LITTLE LAMBS JUNIOR SCHOOL"
       : "GGFAN LITTLE LAMBS ACADEMY";
@@ -1696,7 +1698,9 @@ async function loadReceiptHistory() {
         const studentName = r.name || name;
         const studentGrade = r.grade || grade;
         const isJss = /\b(7|8|9)\b/.test(String(studentGrade || ""));
-        const receiptLogo = isJss ? "js-logo.png" : logoUrl;
+       const receiptLogo = isJss
+  ? new URL("js-logo.png", window.location.href).href
+  : logoUrl;
         const receiptSchoolName = isJss
           ? "GGFAN LITTLE LAMBS JUNIOR SCHOOL"
           : "GGFAN LITTLE LAMBS ACADEMY";
