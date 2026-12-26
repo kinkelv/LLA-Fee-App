@@ -623,7 +623,7 @@
   updateLiveClock();
   setInterval(updateLiveClock, 1000);
 
-  const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "logTab", "manualPayTab", "rolloverTab"];
+const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab", "rolloverTab", "logTab", "receiptsTab"];
 
   function goHome() {
     hideSmsPreviews(false);
@@ -634,8 +634,6 @@
     const home = document.getElementById("homeView");
     if (home) home.classList.remove("hidden");
   }
-
-const ALL_TABS = ["feesTab", "directTab", "bulkTab", "remindTab", "manualPayTab", "rolloverTab", "logTab", "receiptsTab"];
 
   function showTab(id) {
     hideSmsPreviews(false);
