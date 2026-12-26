@@ -6,8 +6,8 @@
   <title>Fee & SMS Hub</title>
   <meta name="theme-color" content="#74132C" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/jpeg" href="logo.jpg" />
-  <link rel="apple-touch-icon" href="logo.jpg" />
+  <link rel="icon" type="image/jpeg" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <meta name="mobile-web-app-capable" content="yes" />
  <style>
     :root {
@@ -231,7 +231,7 @@
 <div class="container">
   <!-- LOGIN CARD -->
   <div class="card" id="loginCard" style="text-align:center;padding:28px 20px;">
-    <img src="logo.jpg" alt="GGFAN Little Lambs Academy Logo" class="app-logo" />
+    <img src="logo.png" alt="GGFAN Little Lambs Academy Logo" class="app-logo" />
     <h1 class="app-title" style="margin-bottom:4px;">Little Lambs Academy</h1>
     <p style="margin:0 0 18px;font-size:0.85rem;color:var(--muted);">Education for Service · Fee Lookup &amp; SMS Hub</p>
 
@@ -256,7 +256,7 @@
   <div id="app" class="hidden">
     <!-- HOME SCREEN (Logo + Clock + Buttons) -->
     <div id="homeView" class="app-home">
-      <img src="logo.jpg" alt="GGFAN Little Lambs Academy Logo" class="app-logo" />
+      <img src="logo.png" alt="GGFAN Little Lambs Academy Logo" class="app-logo" />
       <h1 class="app-title">Little Lambs</h1>
 
       <div class="clock-box">
@@ -1367,7 +1367,7 @@ function printFeeStatement() {
       dateStyle: "medium",
       timeStyle: "short"
     });
-    const logoUrl = new URL("logo.jpg", window.location.href).href;
+    const logoUrl = new URL("logo.png", window.location.href).href;
 
     const buildReceiptHtml = (copyLabel) => `
       <div class="receipt">
@@ -1627,7 +1627,7 @@ async function loadReceiptHistory() {
 
       const kes = (n) => "KES " + Number(n || 0).toLocaleString("en-KE", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
       const printedOn = new Date().toLocaleString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
-      const logoUrl = new URL("logo.jpg", window.location.href).href;
+      const logoUrl = new URL("logo.png", window.location.href).href;
 
       const buildCopy = (r, copyLabel) => {
         const rowsHtml = r.payments.map(p => `
