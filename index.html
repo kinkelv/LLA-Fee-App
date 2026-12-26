@@ -1401,19 +1401,32 @@ function printFeeStatement() {
 
   return `${term}-${year}`;
 };
+    const isJss = /\b(7|8|9)\b/.test(String(grade || ""));
+    const receiptLogo = isJss ? "js-logo.png" : logoUrl;
+    const receiptSchoolName = isJss
+      ? "GGFAN LITTLE LAMBS JUNIOR SCHOOL"
+      : "GGFAN LITTLE LAMBS ACADEMY";
+
+    // Brand color palette matched to each logo
+    const primaryColor = isJss ? "#4D0F2F" : "#74132C";
+    const accentColor = isJss ? "#00A8E8" : "#74132C";
+    const softBg = isJss ? "#EAF7FC" : "#F3E2CA";
+    const rowBg = isJss ? "#F4FBFE" : "#FDF7EE";
+    const borderTint = isJss ? "#CBE8F5" : "#E5D7C8";
+
     const buildReceiptHtml = (copyLabel) => `
       <div class="receipt">
         <div class="copy-tag">${copyLabel}</div>
         <div class="header">
-          <img src="${logoUrl}" alt="GGFAN Little Lambs Academy Logo" />
+          <img src="${receiptLogo}" alt="${receiptSchoolName} Logo" />
           <div>
-            <h1 style="font-size: 19px !important; font-weight: 1000 !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; margin: 0 !important; line-height: 1.15 !important;">GGFAN LITTLE LAMBS ACADEMY</h1>
-            <p style="font-size: 14px !important; font-weight: 800 !important; margin: 3px 0 0 !important;">Education for Service</p>
-            <p style="font-size: 11px !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: 0.8px !important; color: #74132C !important; margin: 3px 0 0 !important;">OFFICIAL RECEIPT</p>
+            <h1 style="font-size: 19px !important; font-weight: 1000 !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; color: ${primaryColor} !important; margin: 0 !important; line-height: 1.15 !important;">${receiptSchoolName}</h1>
+            <p style="font-size: 14px !important; font-weight: 800 !important; color: ${isJss ? accentColor : "#645A5C"} !important; margin: 3px 0 0 !important;">Education for Service</p>
+            <p style="font-size: 11px !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: 0.8px !important; color: ${primaryColor} !important; margin: 3px 0 0 !important;">OFFICIAL RECEIPT</p>
           </div>
         </div>
 
-<div class="meta">
+        <div class="meta">
           <div><strong>Student:</strong> ${name}<br><strong>Class:</strong> ${grade}</div>
           <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Term:</strong> ${getAcademicTerm(printedOn)}</div>
         </div>
@@ -1428,7 +1441,7 @@ function printFeeStatement() {
         ${tableHtml}
 
         <div class="footer">
-          <div class="system-note">System-generated statement — GGFAN Little Lambs Academy</div>
+          <div class="system-note">System-generated statement — ${receiptSchoolName}</div>
           <div class="sign-block">Stamp / Sign: _________________________</div>
         </div>
       </div>
@@ -1474,19 +1487,19 @@ function printFeeStatement() {
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            color: #645A5C;
+            color: ${isJss ? accentColor : "#645A5C"};
             margin-bottom: 4px;
           }
           .header {
             display: flex;
             align-items: center;
             gap: 10px;
-            border-bottom: 2px solid #74132C;
+            border-bottom: 2px solid ${accentColor};
             padding-bottom: 8px;
             margin-bottom: 10px;
           }
           .header img { width: 68px; height: 68px; object-fit: contain; }
-          .header h1 { margin: 0; color: #74132C; font-size: 1.02rem; }
+          .header h1 { margin: 0; color: ${primaryColor}; font-size: 1.02rem; }
           .header p { margin: 1px 0 0; font-size: 0.72rem; color: #645A5C; }
           .meta {
             display: flex;
@@ -1499,36 +1512,36 @@ function printFeeStatement() {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            background: #F3E2CA;
+            background: ${softBg};
             border-radius: 6px;
             padding: 8px;
             text-align: center;
             margin-bottom: 10px;
             font-size: 0.72rem;
           }
-          .summary b { display: block; color: #74132C; font-size: 0.86rem; margin-top: 2px; }
-          h3 { color: #74132C; margin: 0 0 6px; font-size: 0.8rem; }
+          .summary b { display: block; color: ${primaryColor}; font-size: 0.86rem; margin-top: 2px; }
+          h3 { color: ${primaryColor}; margin: 0 0 6px; font-size: 0.8rem; }
           table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
-          th { background: #74132C; color: #fff; text-align: left; padding: 5px 6px; }
-          td { padding: 5px 6px; border-bottom: 1px solid #E5D7C8; }
+          th { background: ${primaryColor}; color: #fff; text-align: left; padding: 5px 6px; }
+          td { padding: 5px 6px; border-bottom: 1px solid ${borderTint}; }
           .total-row td {
-            border-top: 2px solid #74132C;
-            background: #FDF7EE;
+            border-top: 2px solid ${accentColor};
+            background: ${rowBg};
             font-weight: 800;
-            color: #74132C;
+            color: ${primaryColor};
             font-size: 0.78rem;
           }
           .balance-row td {
-            border-top: 1px solid #E5D7C8;
-            border-bottom: 2px solid #74132C;
-            background: #FDF7EE;
+            border-top: 1px solid ${borderTint};
+            border-bottom: 2px solid ${accentColor};
+            background: ${rowBg};
             font-weight: 800;
             color: #231F20;
             font-size: 0.78rem;
           }
           .footer {
             margin-top: 22px;
-            border-top: 1px solid #E5D7C8;
+            border-top: 1px solid ${borderTint};
             padding-top: 8px;
             text-align: center;
           }
@@ -1680,37 +1693,47 @@ async function loadReceiptHistory() {
       const logoUrl = new URL("logo.png", window.location.href).href;
 
      const buildCopy = (r, copyLabel) => {
-  const rowsHtml = r.payments.map(p => {
-    const cleanMethod = String(p.method || "Cash").replace(/\s*\(Manual\)\s*/i, "").trim();
-    const refText = formatRef(p.ref, p.method);
-    const displayRef = /cash/i.test(refText) && !/cash/i.test(cleanMethod)
-      ? `${cleanMethod}${p.ref ? " - " + p.ref : ""}`
-      : refText;
+        const studentName = r.name || name;
+        const studentGrade = r.grade || grade;
+        const isJss = /\b(7|8|9)\b/.test(String(studentGrade || ""));
+        const receiptLogo = isJss ? "js-logo.png" : logoUrl;
+        const receiptSchoolName = isJss
+          ? "GGFAN LITTLE LAMBS JUNIOR SCHOOL"
+          : "GGFAN LITTLE LAMBS ACADEMY";
+        const primaryColor = isJss ? "#4D0F2F" : "#74132C";
+        const accentColor = isJss ? "#00A8E8" : "#74132C";
 
-    return `
-      <tr>
-        <td>${p.date}</td>
-        <td><b>${displayRef}</b></td>
-        <td>${kes(p.amount)}</td>
-      </tr>
-    `;
-  }).join("");
+        const rowsHtml = r.payments.map(p => {
+          const cleanMethod = String(p.method || "Cash").replace(/\s*\(Manual\)\s*/i, "").trim();
+          const refText = formatRef(p.ref, p.method);
+          const displayRef = /cash/i.test(refText) && !/cash/i.test(cleanMethod)
+            ? `${cleanMethod}${p.ref ? " - " + p.ref : ""}`
+            : refText;
+
+          return `
+            <tr>
+              <td>${p.date}</td>
+              <td><b>${displayRef}</b></td>
+              <td>${kes(p.amount)}</td>
+            </tr>
+          `;
+        }).join("");
 
         return `
-          <div class="receipt">
+          <div class="receipt ${isJss ? "jss" : ""}">
             <div class="copy-tag">${copyLabel}</div>
             <div class="header">
-              <img src="${logoUrl}" alt="GGFAN Little Lambs Academy Logo" />
+              <img src="${receiptLogo}" alt="${receiptSchoolName} Logo" />
               <div>
-                <h1 style="font-size: 22px; font-weight: 1000; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">GGFAN LITTLE LAMBS ACADEMY</h1>
-                <p style="font-size: 16px; font-weight: 800; margin: 2px 0 0;">Education for Service</p>
-                <p style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #74132C; margin: 3px 0 0;">Official Receipt</p>
+                <h1 style="font-size: 22px !important; font-weight: 1000 !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; color: ${primaryColor} !important; margin: 0 !important; line-height: 1.15 !important;">${receiptSchoolName}</h1>
+                <p style="font-size: 16px !important; font-weight: 800 !important; color: ${isJss ? accentColor : "#645A5C"} !important; margin: 2px 0 0 !important;">Education for Service</p>
+                <p style="font-size: 11px !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: 0.8px !important; color: ${primaryColor} !important; margin: 3px 0 0 !important;">Official Receipt</p>
               </div>
             </div>
             <div class="meta">
-          <div><strong>Student:</strong> ${name}<br><strong>Class:</strong> ${grade}</div>
-          <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Term:</strong> ${getAcademicTerm(printedOn)}</div>
-        </div>
+              <div><strong>Student:</strong> ${studentName}<br><strong>Class:</strong> ${studentGrade}</div>
+              <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Term:</strong> ${getAcademicTerm(printedOn)}</div>
+            </div>
             <div class="summary">
               <div>Total Fee<b>${kes(r.fee)}</b></div>
               <div>Total Paid<b>${kes(r.paid)}</b></div>
@@ -1728,7 +1751,7 @@ async function loadReceiptHistory() {
               </tfoot>
             </table>
             <div class="footer">
-              <div class="system-note">System-generated statement — GGFAN Little Lambs Academy</div>
+              <div class="system-note">System-generated statement — ${receiptSchoolName}</div>
               <div class="sign-block">Stamp / Sign: _________________________</div>
             </div>
           </div>
@@ -1785,6 +1808,19 @@ async function loadReceiptHistory() {
             .footer { margin-top: 22px; border-top: 1px solid #E5D7C8; padding-top: 8px; text-align: center; }
             .system-note { font-size: 0.65rem; color: #645A5C; margin-bottom: 26px; }
             .sign-block { font-size: 0.76rem; font-weight: 700; color: #231F20; }
+
+            /* Junior School (Grades 7–9) Theme */
+            .receipt.jss .copy-tag { color: #00A8E8; }
+            .receipt.jss .header { border-bottom-color: #00A8E8; }
+            .receipt.jss .summary { background: #EAF7FC; }
+            .receipt.jss .summary b { color: #4D0F2F; }
+            .receipt.jss h3 { color: #4D0F2F; }
+            .receipt.jss th { background: #4D0F2F; }
+            .receipt.jss td { border-bottom-color: #CBE8F5; }
+            .receipt.jss .total-row td { border-top-color: #00A8E8; background: #F4FBFE; color: #4D0F2F; }
+            .receipt.jss .balance-row td { border-top-color: #CBE8F5; border-bottom-color: #00A8E8; background: #F4FBFE; }
+            .receipt.jss .footer { border-top-color: #CBE8F5; }
+
             @media print {
               @page { size: A4 landscape; margin: 0; }
             }
