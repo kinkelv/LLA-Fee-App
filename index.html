@@ -1380,21 +1380,33 @@ function printFeeStatement() {
     });
     const logoUrl = new URL("logo.png", window.location.href).href;
 
+  const getAcademicTerm = (dateStr) => {
+  const d = dateStr ? new Date(dateStr) : new Date();
+  const year = isNaN(d) ? new Date().getFullYear() : d.getFullYear();
+  const month = (isNaN(d) ? new Date().getMonth() : d.getMonth()) + 1; // 1–12
+  const term = month <= 4 ? "1" : month <= 8 ? "2" : "3";
+  return `${term}-${year}`;
+};
     const buildReceiptHtml = (copyLabel) => `
       <div class="receipt">
         <div class="copy-tag">${copyLabel}</div>
         <div class="header">
           <img src="${logoUrl}" alt="GGFAN Little Lambs Academy Logo" />
           <div>
-            <h1 style="font-size: 22px !important; font-weight: 1000 !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; margin: 0 !important; line-height: 1.15 !important;">GGFAN LITTLE LAMBS ACADEMY</h1>
-            <p style="font-size: 16px !important; font-weight: 800 !important; margin: 3px 0 0 !important;">Education for Service</p>
+            <h1 style="font-size: 19px !important; font-weight: 1000 !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; margin: 0 !important; line-height: 1.15 !important;">GGFAN LITTLE LAMBS ACADEMY</h1>
+            <p style="font-size: 14px !important; font-weight: 800 !important; margin: 3px 0 0 !important;">Education for Service</p>
             <p style="font-size: 11px !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: 0.8px !important; color: #74132C !important; margin: 3px 0 0 !important;">OFFICIAL RECEIPT</p>
           </div>
         </div>
 
-        <div class="meta">
+<div class="meta">
           <div><strong>Student:</strong> ${name}<br><strong>Class:</strong> ${grade}</div>
-          <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Paybill:</strong> 247247 · Acc: 956300#NameGrade</div>
+          <div style="text-align:right;">
+            <strong>Printed:</strong> ${printedOn}<br>
+            <div style="font-size: 11px; font-weight: 700; color: #333; margin-top: 2px;">
+              Term: ${getAcademicTerm(printedOn)}
+            </div>
+          </div>
         </div>
 
         <div class="summary">
@@ -1687,9 +1699,14 @@ async function loadReceiptHistory() {
               </div>
             </div>
             <div class="meta">
-              <div><strong>Student:</strong> ${r.name}<br><strong>Class:</strong> ${r.grade}</div>
-              <div style="text-align:right;"><strong>Printed:</strong> ${printedOn}<br><strong>Paybill:</strong> 247247 · Acc: 956300#NameGrade</div>
+          <div><strong>Student:</strong> ${name}<br><strong>Class:</strong> ${grade}</div>
+          <div style="text-align:right;">
+            <strong>Printed:</strong> ${printedOn}<br>
+            <div style="font-size: 11px; font-weight: 700; color: #333; margin-top: 2px;">
+              Term: ${getAcademicTerm(printedOn)}
             </div>
+          </div>
+        </div>
             <div class="summary">
               <div>Total Fee<b>${kes(r.fee)}</b></div>
               <div>Total Paid<b>${kes(r.paid)}</b></div>
